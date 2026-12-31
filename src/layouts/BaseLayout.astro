@@ -42,6 +42,18 @@ const cleanHeroPosition = cleanStega(heroPosition);
     <meta name="description" content={pageDescription} />
     <link rel="canonical" href={canonicalUrl} />
 
+    <!-- Studio har eiga side. Ikkje tel førehandsvisinga i Studio si iframe. -->
+    {import.meta.env.PROD && (
+      <script is:inline>
+        if (window.self === window.top) {
+          const analytics = document.createElement("script");
+          analytics.src = "/_vercel/insights/script.js";
+          analytics.defer = true;
+          document.head.appendChild(analytics);
+        }
+      </script>
+    )}
+
     <!-- Open Graph / sosiale medium -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteTitle} />
