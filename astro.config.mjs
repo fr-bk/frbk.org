@@ -9,12 +9,12 @@ const env = loadEnv(process.env.NODE_ENV ?? "development", process.cwd(), "");
 
 export default defineConfig({
   output: "server",
-  adapter: vercel({ webAnalytics: { enabled: true } }),
+  adapter: vercel(),
   site: "https://frbk.org",
   // Astro 7 fjernar elles mellomrom mellom inline-element (knappar, lenker, botntekst)
   compressHTML: true,
   integrations: [
-    sitemap(),
+    sitemap({ filter: (url) => !new URL(url).pathname.startsWith("/statistikk") }),
     react(),
     sanity({
       projectId: env.PUBLIC_SANITY_PROJECT_ID,
