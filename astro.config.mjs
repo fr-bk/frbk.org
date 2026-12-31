@@ -10,13 +10,12 @@ const env = loadEnv(process.env.NODE_ENV ?? "development", process.cwd(), "");
 
 export default defineConfig({
   output: "server",
-  adapter: vercel(),
+  adapter: vercel({ webAnalytics: { enabled: true } }),
   site,
   // Astro 7 fjernar elles mellomrom mellom inline-element (knappar, lenker, botntekst)
   compressHTML: true,
   integrations: [
     sitemap({
-      filter: (url) => !new URL(url).pathname.startsWith("/statistikk"),
       customSitemaps: [site + "/sitemap-innhald.xml"],
     }),
     react(),

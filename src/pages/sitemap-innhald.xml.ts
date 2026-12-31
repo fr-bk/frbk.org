@@ -3,7 +3,7 @@ import { sanityClient } from "sanity:client";
 
 type Page = { _type: "side" | "nyhet"; slug: string; _updatedAt: string };
 const reserved = new Set([
-  "studio", "statistikk", "personvern", "nyheter", "api", "lag.json",
+  "studio", "personvern", "nyheter", "api", "lag.json",
   "llms.txt", "robots.txt", "sitemap-index.xml", "sitemap-0.xml", "sitemap-innhald.xml",
 ]);
 

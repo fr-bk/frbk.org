@@ -16,8 +16,6 @@
     "@sanity/client": "^8.18.0",
     "@sanity/image-url": "^2.2.0",
     "@sanity/vision": "^7.1.0",
-    "@vercel/blob": "^3.0.1",
-    "@vercel/functions": "^4.0.10",
     "astro": "^7.5.5",
     "astro-portabletext": "^1.0.1",
     "react": "^19.3.1",
