@@ -27,7 +27,7 @@ export const GET: APIRoute = async () => {
 
   const newsLines = news
     .map((n) => {
-      const date = n.publishedAt ? new Date(n.publishedAt).toLocaleDateString("nb-NO") : "";
+      const date = n.publishedAt ? new Date(n.publishedAt).toLocaleDateString("nb-NO", { timeZone: "Europe/Oslo" }) : "";
       return `- [${n.title}](https://frbk.org/nyheter/${n.slug?.current}/) (${date})${n.summary ? `\n  ${n.summary}` : ""}`;
     })
     .join("\n");

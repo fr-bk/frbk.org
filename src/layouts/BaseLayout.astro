@@ -68,10 +68,10 @@ const cleanHeroPosition = cleanStega(heroPosition);
       },
       "email": "fiksdalrekdalbk2@gmail.com",
       "sameAs": ["https://www.fb.com/p/FiksdalRekdal-Ballklubb-100057307494090/"]
-    })} />
+    }).replace(/</g, "\\u003c")} />
 
     <slot name="head" />
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
 
     <!-- Unngå flash av feil tema ved sidelasting -->
     <script is:inline>
@@ -84,9 +84,8 @@ const cleanHeroPosition = cleanStega(heroPosition);
         }
       })();
     </script>
-    <link rel="preconnect" href="https://unpkg.com" />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css" integrity="sha384-L1dWfspMTHU/ApYnFiMz2QID/PlP1xCW9visvBdbEkOLkSSWsP6ZJWhPw6apiXxU" crossorigin="anonymous" />
     <link rel="stylesheet" href="/css/custom.css" />
   </head>
   <body>
@@ -115,7 +114,7 @@ const cleanHeroPosition = cleanStega(heroPosition);
       <slot />
     </main>
     <Footer />
-    <VisualEditing enabled={presentationEnabled} zIndex={1000} />
+    {presentationEnabled && <VisualEditing enabled zIndex={1000} />}
     <script src="/js/theme.js" defer></script>
     <script src="/js/chat.js" defer></script>
   </body>

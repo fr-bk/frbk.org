@@ -1,9 +1,8 @@
 ---
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { loadQuery, urlFor } from "../lib/sanity.js";
 import { allNyheterQuery, hjemmesideQuery, navigationPagesQuery } from "../lib/queries.js";
+import alleKamper from "../../data/kamper.json";
 
 const FOTBALL_URL =
   "https://www.fotball.no/fotballdata/klubb/hjem/?fiksId=1064&underside=kamper";
@@ -19,14 +18,8 @@ const [hjemmeside, alleNyheter, navigationPages] = await Promise.all([
 
 const sisteNyheter = alleNyheter.slice(0, 5);
 
-// Les kampar frå lokal JSON-fil (oppdaterast av GitHub Actions)
-let kamper = [];
-try {
-  const kamperPath = resolve("./data/kamper.json");
-  kamper = JSON.parse(readFileSync(kamperPath, "utf-8")).slice(0, 5);
-} catch {
-  // Fila finst ikkje enno – vis ingen kampar
-}
+// Kampar frå data/kamper.json (oppdaterast av GitHub Actions, som utløyser nytt bygg)
+const kamper = alleKamper.slice(0, 5);
 
 const heroImage = hjemmeside?.heroImageRef
   ? urlFor(hjemmeside.heroImageRef).width(1600).url()
@@ -105,6 +98,7 @@ function sponsorHref(sponsor) {
                 day: "2-digit",
                 month: "long",
                 year: "numeric",
+                timeZone: "Europe/Oslo",
               })}
             </time>
           </div>
@@ -135,6 +129,7 @@ function sponsorHref(sponsor) {
                     day: "2-digit",
                     month: "2-digit",
                     year: "numeric",
+                    timeZone: "Europe/Oslo",
                   })}
                 </div>
               </a>
