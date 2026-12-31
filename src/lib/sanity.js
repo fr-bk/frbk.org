@@ -1,12 +1,16 @@
 import { sanityClient } from "sanity:client";
 import { stegaClean } from "@sanity/client/stega";
-import imageUrlBuilder from "@sanity/image-url";
+import { createImageUrlBuilder } from "@sanity/image-url";
 
 const visualEditingEnabled =
   import.meta.env.PUBLIC_SANITY_VISUAL_EDITING_ENABLED === "true";
-const previewToken = import.meta.env.SANITY_API_READ_TOKEN;
+// Astro 6+ bakar import.meta.env inn i bygget. Hemmelege verdiar skal difor lesast
+// frå process.env på serveren (import.meta.env er berre fallback i lokal dev).
+const previewToken =
+  process.env.SANITY_API_READ_TOKEN ??
+  (import.meta.env.DEV ? import.meta.env.SANITY_API_READ_TOKEN : undefined);
 
-const builder = imageUrlBuilder(sanityClient);
+const builder = createImageUrlBuilder(sanityClient);
 
 /** Generer bilde-URL frå eit Sanity-bileteref */
 export function urlFor(source) {

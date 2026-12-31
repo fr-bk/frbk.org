@@ -6,8 +6,8 @@ Nettside for Fiksdal/Rekdal ballklubb — stifta 1979, Møre og Romsdal.
 
 | Lag | Teknologi |
 |-----|-----------|
-| Frontend | Astro 5 (SSR) |
-| CMS | Sanity v3 — prosjekt `330w38cx`, dataset `production` |
+| Frontend | Astro 7 (SSR), Node 24 |
+| CMS | Sanity v7 — prosjekt `330w38cx`, dataset `production` |
 | Hosting | Vercel (Hobby) — `main` → frbk.org |
 | CSS | Pico CSS v2 (CDN) + `public/css/custom.css` |
 | Chat | Claude API (`claude-haiku-4-5-20251001`) — assistent heiter Ray |

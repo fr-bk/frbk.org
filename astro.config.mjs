@@ -11,6 +11,8 @@ export default defineConfig({
   output: "server",
   adapter: vercel({ webAnalytics: { enabled: true } }),
   site: "https://frbk.org",
+  // Astro 7 fjernar elles mellomrom mellom inline-element (knappar, lenker, botntekst)
+  compressHTML: true,
   integrations: [
     sitemap(),
     react(),
