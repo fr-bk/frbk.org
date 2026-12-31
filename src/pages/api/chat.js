@@ -260,6 +260,20 @@ function isRateLimited(ip) {
   return entry.count > RATE_LIMIT_MAX;
 }
 
+// Klienten sender heile historikken. Slepp berre gjennom rein tekst frå user/assistant,
+// slik at ingen kan smugle inn system-meldingar, dokument eller bilete på vår rekning.
+function sanitizeHistory(messages) {
+  return messages
+    .slice(-MAX_HISTORY)
+    .filter(
+      (m) =>
+        (m?.role === "user" || m?.role === "assistant") &&
+        typeof m.content === "string" &&
+        m.content.trim().length > 0
+    )
+    .map((m) => ({ role: m.role, content: m.content }));
+}
+
 const ALLOWED_ORIGINS = [
   "https://frbk.org",
   "https://www.frbk.org",
@@ -315,7 +329,7 @@ export async function POST({ request }) {
     });
   }
 
-  const { messages } = body;
+  const messages = body?.messages;
   if (!Array.isArray(messages) || messages.length === 0) {
     return new Response(JSON.stringify({ error: "Meldingsliste manglar" }), {
       status: 400,
@@ -345,7 +359,7 @@ export async function POST({ request }) {
 
   const [lag, kamper, sider] = await Promise.all([fetchLag(), fetchKamper(), fetchSideinnhald()]);
   const systemPrompt = buildSystemPrompt(lag, kamper, sider);
-  const recentMessages = messages.slice(-MAX_HISTORY);
+  const recentMessages = sanitizeHistory(messages);
 
   try {
     const stream = client.messages.stream({

@@ -247,7 +247,7 @@
     fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: messages }),
+      body: JSON.stringify({ messages: messages.slice(-6) }),
     })
       .then(function (res) {
         if (!res.ok || !res.body) throw new Error("server error");
