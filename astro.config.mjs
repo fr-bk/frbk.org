@@ -5,16 +5,20 @@ import react from "@astrojs/react";
 import sanity from "@sanity/astro";
 import sitemap from "@astrojs/sitemap";
 
+const site = "https://frbk.org";
 const env = loadEnv(process.env.NODE_ENV ?? "development", process.cwd(), "");
 
 export default defineConfig({
   output: "server",
   adapter: vercel(),
-  site: "https://frbk.org",
+  site,
   // Astro 7 fjernar elles mellomrom mellom inline-element (knappar, lenker, botntekst)
   compressHTML: true,
   integrations: [
-    sitemap({ filter: (url) => !new URL(url).pathname.startsWith("/statistikk") }),
+    sitemap({
+      filter: (url) => !new URL(url).pathname.startsWith("/statistikk"),
+      customSitemaps: [site + "/sitemap-innhald.xml"],
+    }),
     react(),
     sanity({
       projectId: env.PUBLIC_SANITY_PROJECT_ID,
