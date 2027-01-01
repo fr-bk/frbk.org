@@ -1,42 +1,70 @@
 ---
-export const prerender = true;
+import "../styles/pages.css";
+import PageIntro from "../components/PageIntro.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { cleanStega, loadQuery } from "../lib/sanity.js";
+import { globalConfigQuery } from "../lib/queries.js";
+
+const config = await loadQuery(globalConfigQuery);
+const email = cleanStega(config?.clubEmail);
 ---
 
-<BaseLayout title="Personvern">
-  <article class="prose prose--page prose--personvern">
-    <header class="page-header page-header--rich">
-      <div class="page-header__meta">Juridisk</div>
-      <h1>Personvern</h1>
-    </header>
+<BaseLayout title="Personvern" config={config} fullWidth>
+  <article class="prose">
+    <PageIntro title="Personvern" />
+    <div class="shell page-content prose__body">
+      <p>
+        Her kan du lese kva opplysningar Fiksdal/Rekdal ballklubb samlar inn når du brukar frbk.org,
+        og kva vi brukar dei til.
+      </p>
 
-    <div class="prose__body prose__body--surface">
-      <p>Fiksdal/Rekdal ballklubb tek personvernet ditt på alvor. Denne sida forklarer kva informasjon som vert samla inn når du besøkjer frbk.org.</p>
-
-      <h2>Informasjon vi samlar inn</h2>
+      <h2>Kva samlar vi inn?</h2>
 
       <h3>Besøksstatistikk</h3>
-      <p>Vi brukar Vercel Web Analytics for å sjå kor mange som besøkjer nettsida, kva sider dei les og kvar trafikken kjem frå. Eit skript i nettlesaren sender mellom anna nettadressa til sida og eventuell tilvisande nettstad til Vercel. Skriptet kan òg lese opplysningar frå det lokale lageret i nettlesaren (localStorage). For å telje besøkande brukar Vercel ein mellombels identifikator som blir sletta etter 24 timar. <a href="https://vercel.com/docs/analytics/privacy-policy">Les meir om korleis Vercel behandlar opplysningane</a>.</p>
+      <p>
+        Vi brukar Vercel Web Analytics for å sjå kor mange som besøkjer nettsida, kva sider dei les
+        og kvar trafikken kjem frå. Eit skript i nettlesaren fortel Vercel kva side du er på, og kva
+        nettside du eventuelt kom frå. Skriptet kan òg lese opplysningar frå det lokale lageret i
+        nettlesaren (localStorage). For å telje besøkande brukar Vercel ein mellombels identifikator
+        som blir sletta etter 24 timar.{" "}
+        <a href="https://vercel.com/docs/analytics/privacy-policy">
+          Les meir om korleis Vercel behandlar opplysningane.
+        </a>
+      </p>
 
       <h3>Serverloggar</h3>
-      <p>Som alle nettsider loggar vår tenar (Vercel) mellombels teknisk informasjon ved kvart besøk, mellom anna IP-adresse og kva sider som vert opna. Dette er nødvendig for drift og sikkerheit, og vert ikkje brukt til sporing.</p>
+      <p>
+        Vercel lagrar mellombels tekniske opplysningar om besøket ditt, mellom anna IP-adressa di og
+        kva sider du opnar. Vi treng opplysningane for å halde nettsida i drift og hindre misbruk.
+        Vi brukar dei ikkje til sporing.
+      </p>
 
-      <h3>Chat-assistenten (Ray)</h3>
-      <p>Meldingane du skriv i chat-widgeten vert sendt til Anthropic (USA) for behandling. Ikkje skriv sensitive personopplysningar i chatten. Samtalane vert ikkje lagra av oss.</p>
+      <h3>Finn svar</h3>
+      <p>
+        Søket skjer i nettlesaren din. Vi lagrar ikkje det du skriv i søkjefeltet.
+        Vel du «Opne e-post», får du eit utkast i e-postprogrammet ditt.
+        Du kan endre teksten før du sjølv sender meldinga.
+      </p>
 
       <h2>Informasjonskapslar</h2>
-      <p>Nettsida brukar <strong>ikkje</strong> sporingskapslar. Vi lagrar temavalet ditt (lyst/mørkt) lokalt i nettlesaren din — dette valet blir verande på eininga di. Chatten hugsar samtalen i nettlesaren til du lukkar fana eller tømmer samtalen.</p>
+      <p>Nettsida brukar ikkje sporingskapslar.</p>
 
-      <h2>Dine rettar</h2>
-      <p>Du har rett til innsyn, retting og sletting av personopplysningar vi eventuelt har om deg. Ta kontakt på <a href="mailto:fiksdalrekdalbk2@gmail.com">fiksdalrekdalbk2@gmail.com</a>.</p>
+      <h2>Rettane dine</h2>
+      <p>
+        Du har rett til å få vite kva personopplysningar vi har om deg, og til å få dei retta eller
+        sletta. Ta kontakt med oss om du vil bruke desse rettane.
+      </p>
 
       <h2>Kontakt</h2>
       <p>
-        Fiksdal/Rekdal ballklubb<br>
-        E-post: <a href="mailto:fiksdalrekdalbk2@gmail.com">fiksdalrekdalbk2@gmail.com</a>
+        Fiksdal/Rekdal ballklubb
+        <br />
+        {email ? <a href={"mailto:" + email}>{email}</a> : <a href="/kontakt/">Kontakt klubben</a>}
       </p>
 
-      <p class="personvern-updated"><small>Sist oppdatert: desember 2026</small></p>
+      <p class="personvern-updated">
+        <small>Sist oppdatert i januar 2027</small>
+      </p>
     </div>
   </article>
 </BaseLayout>

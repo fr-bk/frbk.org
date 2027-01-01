@@ -1,0 +1,37 @@
+---
+import Body from "./Body.astro";
+import FairIcons from "./FairIcons.astro";
+import { blockText, splitSections } from "../lib/content.js";
+import { cleanStega } from "../lib/sanity.js";
+import "../styles/fair.css";
+
+const { opening, sections } = splitSections(Astro.props.blocks);
+
+// Overskrifta avgjer berre pynten. Alle avsnitt er med uansett tittel og rekkjefølgje.
+function iconFor(heading: unknown) {
+  const title = cleanStega(blockText(heading));
+  if (/spelara|spiller/i.test(title)) return "shirt";
+  if (/trenar|trener|laglei|lagled/i.test(title)) return "whistle";
+  if (/foreldr|sidelinj|publikum/i.test(title)) return "scarf";
+  return null;
+}
+---
+
+{opening.length > 0 && (
+  <div class="prose__body">
+    <Body blocks={opening} />
+  </div>
+)}
+{sections.length > 0 && (
+  <div class="fair-sections">
+    {sections.map(({ heading, blocks }) => (
+      <section class="prose__body">
+        <div class="role-heading">
+          <FairIcons icon={iconFor(heading)} />
+          <Body blocks={[heading]} />
+        </div>
+        <Body blocks={blocks} />
+      </section>
+    ))}
+  </div>
+)}

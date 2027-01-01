@@ -1,0 +1,51 @@
+---
+import Arrow from "./Arrow.astro";
+import Photo from "./Photo.astro";
+import { newsDate } from "../lib/content.js";
+import type { Story } from "../lib/types";
+
+interface Props {
+  stories: Story[];
+  archive?: boolean;
+}
+
+const { stories, archive = false } = Astro.props;
+const [latest, ...older] = stories.slice(0, 4);
+const Heading = archive ? "h2" : "h3";
+---
+
+<div class:list={["stories", { "no-photo": !latest.heroImageRef?.asset }]}>
+  <a href={"/nyheter/" + latest.slug + "/"} class="story featured">
+    {latest.heroImageRef?.asset && (
+      <figure>
+        <Photo
+          image={latest.heroImageRef}
+          width={1440}
+          height={780}
+          eager={archive}
+          sizes="(max-width: 759px) 89vw, 47vw"
+        />
+      </figure>
+    )}
+    <time class="when" datetime={latest.publishedAt}>
+      {newsDate(latest.publishedAt)}
+    </time>
+    <Heading>{latest.title}</Heading>
+    {(archive || !latest.heroImageRef?.asset) && latest.summary && <p>{latest.summary}</p>}
+  </a>
+  {older.length > 0 && (
+    <div class="newslist">
+      {older.map((story) => (
+        <a href={"/nyheter/" + story.slug + "/"} class="story">
+          <div>
+            <time class="when" datetime={story.publishedAt}>
+              {newsDate(story.publishedAt)}
+            </time>
+            <Heading>{story.title}</Heading>
+          </div>
+          <Arrow />
+        </a>
+      ))}
+    </div>
+  )}
+</div>

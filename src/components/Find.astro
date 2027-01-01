@@ -1,0 +1,165 @@
+---
+import Shirt from "./Shirt.astro";
+import Arrow from "./Arrow.astro";
+import { cleanStega, urlFor } from "../lib/sanity.js";
+import { findDirectory } from "../lib/directory.js";
+import { schedule } from "../lib/matches.js";
+import events from "../../data/kamper.json";
+import "../styles/find.css";
+
+const { directory, matches, joinUrl, facebookUrl } = Astro.props;
+const source = cleanStega(directory);
+const data = findDirectory(source, matches ?? schedule(events).upcoming);
+const photo = source.pages.find((page: { slug: string }) => page.slug === "utleie")?.photo;
+const houseImage = photo?.asset ? urlFor(photo).width(400).auto("format").url() : null;
+---
+
+<dialog id="find-drawer" aria-label="Finn svar">
+  <section id="find" aria-label="Finn svar" tabindex="-1" hidden>
+    <div class="searchbar" role="search" aria-label="I klubben">
+      <label class="sr" for="ask">
+        Kva lurer du på?
+      </label>
+      <input
+        id="ask"
+        inputmode="search"
+        enterkeyhint="search"
+        type="text"
+        placeholder="Kva lurer du på?"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        spellcheck="false"
+        maxlength="130"
+        aria-controls="answers"
+      />
+      <button id="clear-search" hidden type="button" aria-label="Tøm søket">
+        Tøm
+      </button>
+      <button id="close-search" type="button" aria-label="Lukk søket">
+        <svg
+          viewBox="0 0 24 24"
+          width="23"
+          height="23"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.15"
+          aria-hidden="true"
+        >
+          <path d="M5 5l14 14M5 19L19 5" />
+        </svg>
+      </button>
+    </div>
+    <div id="answers"></div>
+    <span id="announce" role="status" aria-atomic="true" class="sr"></span>
+  </section>
+</dialog>
+
+<template id="find-home">
+  <div class="rowmenu">
+    <button type="button" class="qline" data-show="teams">
+      <svg
+        viewBox="0 0 32 32"
+        class="tiny"
+        focusable="false"
+        aria-hidden="true"
+        stroke="#102d45"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.8"
+        fill="none"
+      >
+        <path
+          d="M11.4 4.3 6.6 5.7 1.8 14l5.8 3L9 14.5v13h14v-13l1.4 2.5 5.8-3-4.8-8.3-4.8-1.4"
+          fill="#9ccbee"
+        />
+        <path d="M11.4 4.3C12.5 10 19.5 10 20.6 4.3Q16 6.3 11.4 4.3Z" fill="#fff" />
+        <path d="M9.4 24.8h13.2M4 11l4.9 2.7M28 11l-4.9 2.7" stroke-width="1.25" />
+      </svg>
+      <span>Kva lag passar for meg?</span>
+      <Arrow />
+    </button>
+    <button type="button" class="qline" data-show="match">
+      <svg
+        viewBox="0 0 32 32"
+        class="tiny"
+        focusable="false"
+        aria-hidden="true"
+        stroke="#102d45"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.8"
+        fill="none"
+      >
+        <path d="M2 29 7 24 30 29 M4 27q5 4 16 0" />
+        <path d="M7 24V3" />
+        <path d="M7 4c6-5 12 6 22 1-4 10-12 5-22 11Z" fill="#ff6033" />
+        <path d="m8 12 8-1" stroke="#ffc079" stroke-width="1.4" />
+      </svg>
+      <span>Når er neste kamp?</span>
+      <Arrow />
+    </button>
+    <button type="button" class="qline" data-show="house">
+      <svg
+        viewBox="0 0 32 32"
+        class="tiny"
+        focusable="false"
+        aria-hidden="true"
+        stroke="#102d45"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.8"
+        fill="none"
+      >
+        <path d="M3 26V14l10-8h10l6 8v12Z" fill="#ffe6ae" />
+        <path d="M3 14h13v12H3Z" fill="#f4694d" />
+        <path d="M1 14 8 6.2H23L16 14ZM23 6.2 30.4 14" fill="#345e7f" />
+        <path d="M20 26v-8h5v8ZM7 18h5v3H7Z" fill="#fff9df" />
+      </svg>
+      <span>Kan eg leige klubbhuset?</span>
+      <Arrow />
+    </button>
+    <button type="button" class="qline" data-show="phone">
+      <svg
+        viewBox="0 0 32 32"
+        class="tiny"
+        focusable="false"
+        aria-hidden="true"
+        stroke="#102d45"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="1.8"
+        fill="none"
+      >
+        <path
+          fill="#9dccdf"
+          d="M11 4 14 10Q15 12 11 14C12 17 15 20 18 21Q20.5 17 22 18L28 21Q30 22 28 27C26 31 17 28 10 21S1 6 5 4Q10 2 11 4Z"
+        />
+        <path d="M19.5 3Q28 4 29 13M19.5 8Q23.5 8.5 24 13" fill="none" />
+      </svg>
+      <span>Kven kan eg ringje?</span>
+      <Arrow />
+    </button>
+  </div>
+</template>
+<template id="find-arrow">
+  <Arrow />
+</template>
+{data.teams.map((team) => (
+  <template id={"find-shirt-" + team._key}>
+    <Shirt number={team.number} />
+  </template>
+))}
+<script
+  type="application/json"
+  id="find-data"
+  set:html={JSON.stringify({
+    ...data,
+    joinUrl,
+    facebookUrl,
+    houseImage,
+  }).replace(/</g, "\\u003c")}
+/>
+<script>
+  import "../scripts/find.js";
+</script>

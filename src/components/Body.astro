@@ -1,0 +1,14 @@
+---
+import { PortableText } from "astro-portabletext";
+import BodyImage from "./BodyImage.astro";
+import BodyLink from "./BodyLink.astro";
+import CtaBlock from "./CtaBlock.astro";
+
+const { blocks } = Astro.props;
+const components = {
+  type: { cta: CtaBlock, image: BodyImage },
+  mark: { link: BodyLink },
+};
+---
+
+{blocks?.length > 0 && <PortableText value={blocks} components={components} />}

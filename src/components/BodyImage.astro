@@ -1,0 +1,11 @@
+---
+import Photo from "./Photo.astro";
+const { node } = Astro.props;
+---
+
+{node.asset && (
+  <figure class="body-photo">
+    <Photo image={node} width={1440} />
+    {node.caption && <figcaption>{node.caption}</figcaption>}
+  </figure>
+)}

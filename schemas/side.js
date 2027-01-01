@@ -1,66 +1,160 @@
-const RESERVED_SLUGS = ["studio", "nyheter"];
+import { ALL_FIELDS_GROUP } from "sanity";
+import { body, imageOptions, sharingCrop, sharingOptions } from "./editorial.js";
+
+const RESERVED_SLUGS = ["studio", "nyheter", "personvern"];
+
+// Knyt låsen til dei faste dokumenta. Eit nytt utkast med same tittel
+// må framleis kunne få ei anna adresse.
+const fixedPages = new Set([
+  "side-kontakt",
+  "side-fair-play",
+  "side-om-klubben",
+  "side-styre",
+  "side-dokumenter",
+  "side-utleie",
+  "c35457e8-bca8-42a2-92ce-63031fb2f7f8", // Våre lag
+]);
+
+function isFixedPage({ document }) {
+  return fixedPages.has(document?._id?.split(".").at(-1));
+}
 
 export default {
   name: "side",
   title: "Side",
   type: "document",
   groups: [
+    { ...ALL_FIELDS_GROUP, hidden: true },
     { name: "content", title: "Innhald", default: true },
-    { name: "structured", title: "Innhaldsblokker" },
-    { name: "hero", title: "Toppfelt" },
+    { name: "hero", title: "Bilete" },
+    {
+      name: "archive",
+      title: "Klubbarkiv",
+      hidden: ({ document }) => document?.slug?.current !== "om-klubben",
+    },
     { name: "navigation", title: "Meny" },
-    { name: "settings", title: "Innstillingar" },
-    { name: "seo", title: "SEO / Deling" },
+    { name: "settings", title: "Nettadresse", hidden: isFixedPage },
+    { name: "seo", title: "Deling" },
   ],
   fields: [
+    {
+      name: "teams",
+      title: "Lag",
+      type: "array",
+      group: "content",
+      hidden: ({ document }) => document?.slug?.current !== "vare-lag",
+      description: "Laga kjem både på framsida og på lagsida. Dei yngste kjem først.",
+      of: [
+        {
+          type: "object",
+          fields: [
+            {
+              name: "teamName",
+              title: "Lagnamn",
+              description: "Til dømes G10, J12 eller G/J 6–8. Draktnummeret kjem automatisk.",
+              type: "string",
+              validation: (Rule) => Rule.required(),
+            },
+            {
+              name: "training",
+              type: "string",
+              title: "Treningstid og stad",
+              description:
+                "Til dømes «Fredagar kl. 18 på kunstgrasbana». Lat feltet stå tomt om tida ikkje er klar.",
+            },
+            {
+              name: "season",
+              title: "Sesong",
+              type: "string",
+              description: "Til dømes 2026/2027",
+            },
+            {
+              name: "description",
+              title: "Kort om laget",
+              type: "text",
+              description:
+                "Kven er laget for? Skriv tid og stad berre under «Treningstid og stad».",
+              rows: 3,
+            },
+            {
+              name: "coach",
+              title: "Trenar",
+              type: "string",
+            },
+            {
+              name: "contactEmail",
+              title: "Kontakt-e-post",
+              type: "string",
+              validation: (Rule) => Rule.email().error("Sjekk e-postadressa."),
+            },
+            {
+              name: "contactPhone",
+              title: "Kontakttelefon",
+              type: "string",
+            },
+            {
+              ...imageOptions,
+              name: "photo",
+              title: "Lagbilete",
+              description: "Biletet blir vist på lagsida. Bruk berre bilete klubben kan publisere.",
+            },
+          ],
+          preview: {
+            select: {
+              title: "teamName",
+              subtitle: "training",
+              media: "photo",
+            },
+            prepare({ title, subtitle, media }) {
+              return {
+                title,
+                media,
+                subtitle: subtitle || "Treningstid manglar",
+              };
+            },
+          },
+        },
+      ],
+    },
     {
       name: "title",
       title: "Tittel",
       type: "string",
-      description: "Overskrifta på sida.",
       group: "content",
       validation: (Rule) => Rule.required(),
     },
     {
       name: "slug",
-      title: "URL-adresse",
+      title: "Nettadresse",
       type: "slug",
-      description: "Døme: om-klubben eller fair-play",
+      description: "Trykk «Generer» når tittelen er klar. Behald adressa etter publisering.",
+      readOnly: isFixedPage,
       group: "settings",
       options: { source: "title" },
       validation: (Rule) =>
         Rule.required().custom((slug) => {
           if (RESERVED_SLUGS.includes(slug?.current)) {
-            return "Denne URL-adressa er reservert av systemet";
+            return "Denne nettadressa er i bruk. Vel ei anna.";
           }
           return true;
         }),
     },
     {
+      ...imageOptions,
       name: "heroImage",
-      title: "Bilete (topp)",
-      type: "image",
-      description: "Valfritt bilete i toppen av sida.",
+      options: {
+        hotspot: { previews: [{ title: "Øvst på sida", aspectRatio: 1200 / 765 }, sharingCrop] },
+      },
+      title: "Hovudbilete",
+      description:
+        "Vel eit bilete om det fortel noko om sida. Pass på at heile laget er med i utsnittet.",
       group: "hero",
-      options: { hotspot: true },
-      fields: [
-        {
-          name: "alt",
-          title: "Alt-tekst",
-          type: "string",
-          description: "Beskriv kva som er på biletet. Viktig for skjermlesarar og Google.",
-          validation: (Rule) =>
-            Rule.required().warning(
-              "Alt-tekst manglar – dette er viktig for tilgjengelegheit og SEO"
-            ),
-        },
-      ],
     },
     {
       name: "showInNavigation",
-      title: "Vis i hovedmeny",
+      title: "Vis i hovudmenyen",
       type: "boolean",
-      description: "Skru av for sider som ikkje skal visast i toppmenyen.",
+      description: "Sida er framleis søkbar i «Finn svar» om du skjuler henne i menyen.",
       group: "navigation",
       initialValue: true,
     },
@@ -70,101 +164,27 @@ export default {
       type: "string",
       group: "navigation",
       hidden: ({ document }) => document?.showInNavigation === false,
-      description: "Valfri kort tittel i menyen. Bruker sidetittel om tom.",
+      description: "Skriv ein kortare tittel til menyen om du vil. Elles brukar vi sidetittelen.",
     },
     {
       name: "navigationOrder",
-      title: "Menyrekkefølge",
+      title: "Rekkjefølgje i menyen",
       type: "number",
       group: "navigation",
       hidden: ({ document }) => document?.showInNavigation === false,
-      description: "Lavere tall vises først i hovedmenyen.",
+      description: "Lågare tal kjem først under «Klubben».",
       initialValue: 100,
     },
-    {
-      name: "heroPosition",
-      title: "Bileteposisjon",
-      type: "string",
-      group: "hero",
-      options: {
-        list: [
-          { title: "Midtstilt", value: "center" },
-          { title: "Øvst", value: "top" },
-          { title: "Nedst", value: "bottom" },
-        ],
-        layout: "radio",
-        direction: "horizontal",
-      },
-      initialValue: "center",
-    },
-    {
-      name: "body",
-      title: "Innhald",
-      type: "array",
-      description: "Hovudinnhaldet på sida.",
-      group: "content",
-      of: [
-        { type: "block" },
-        {
-          type: "image",
-          options: { hotspot: true },
-          fields: [
-            {
-              name: "alt",
-              title: "Alt-tekst",
-              type: "string",
-              description: "Beskriv kva som er på biletet.",
-              validation: (Rule) =>
-                Rule.required().warning("Hugs å leggje til alt-tekst på alle bilete"),
-            },
-          ],
-        },
-        {
-          type: "object",
-          name: "cta",
-          title: "Knapp / CTA",
-          fields: [
-            {
-              name: "label",
-              title: "Knappetekst",
-              type: "string",
-              validation: (Rule) => Rule.required(),
-            },
-            {
-              name: "href",
-              title: "Lenke",
-              type: "string",
-              description: "T.d. /kontakt/ eller https://medlemskap.nif.no",
-              validation: (Rule) => Rule.required(),
-            },
-            {
-              name: "variant",
-              title: "Stil",
-              type: "string",
-              options: {
-                list: [
-                  { title: "Primær (fylt)", value: "primary" },
-                  { title: "Sekundær (omriss)", value: "secondary" },
-                ],
-                layout: "radio",
-                direction: "horizontal",
-              },
-              initialValue: "primary",
-            },
-          ],
-          preview: {
-            select: { title: "label", subtitle: "href" },
-          },
-        },
-      ],
-    },
+    // Bileta brukar fokuspunktet i Sanity. Behald det gamle feltet for lagra sider.
+    { name: "heroPosition", type: "string", hidden: true },
     {
       name: "contactCards",
       title: "Kontaktkort",
       type: "array",
-      group: "structured",
+      group: "content",
       hidden: ({ document }) => document?.slug?.current !== "kontakt",
-      description: "Visast som eigne kontaktkort på kontaktsida.",
+      description:
+        "Legg hovudkontakten først. «Finn svar» og personvernsida brukar e-postadressa her. Skriv postadressa under «Innhald».",
       of: [
         {
           type: "object",
@@ -189,6 +209,7 @@ export default {
               name: "email",
               title: "E-post",
               type: "string",
+              validation: (Rule) => Rule.email().error("Sjekk e-postadressa."),
             },
             {
               name: "linkLabel",
@@ -214,9 +235,9 @@ export default {
       name: "documents",
       title: "Dokumentliste",
       type: "array",
-      group: "structured",
+      group: "content",
       hidden: ({ document }) => !["dokumenter", "utleie"].includes(document?.slug?.current),
-      description: "Dokument som skal visast (PDF, avtalar, reglar o.l.).",
+      description: "Skriv tittelen utan årstal. Året kjem ved sida av tittelen.",
       of: [
         {
           type: "object",
@@ -258,9 +279,10 @@ export default {
       name: "clubFacts",
       title: "Klubbfakta",
       type: "array",
-      group: "structured",
+      group: "content",
       hidden: ({ document }) => document?.slug?.current !== "om-klubben",
-      description: "Korte fakta som presenterer klubben tydeleg på sida.",
+      description:
+        "Korte opplysningar under lagbiletet. Skriv til dømes «Stifta» og «18. november 1979».",
       of: [
         {
           type: "object",
@@ -289,11 +311,11 @@ export default {
     },
     {
       name: "boardMembers",
-      title: "Styremedlemmar",
+      title: "Styret",
       type: "array",
-      group: "structured",
+      group: "content",
       hidden: ({ document }) => document?.slug?.current !== "styre",
-      description: "Noverande styre. Oppdater kvart år.",
+      description: "Hugs å oppdatere lista etter årsmøtet.",
       of: [
         {
           type: "object",
@@ -308,7 +330,7 @@ export default {
               name: "role",
               title: "Rolle",
               type: "string",
-              description: "T.d. Leiar, Kasserar, Styremedlem",
+              description: "Til dømes leiar, kasserar eller styremedlem.",
               validation: (Rule) => Rule.required(),
             },
             {
@@ -320,6 +342,7 @@ export default {
               name: "email",
               title: "E-post",
               type: "string",
+              validation: (Rule) => Rule.email().error("Sjekk e-postadressa."),
             },
           ],
           preview: {
@@ -330,11 +353,11 @@ export default {
     },
     {
       name: "notablePlayers",
-      title: "Spelarar som har utmerka seg",
+      title: "Spelarar frå klubben",
       type: "array",
-      group: "structured",
+      group: "archive",
       hidden: ({ document }) => document?.slug?.current !== "om-klubben",
-      description: "Spelarar frå klubben som har nådd nasjonalt eller internasjonalt nivå.",
+      description: "Omtalane kjem i klubbarkivet på sida «Om klubben».",
       of: [
         {
           type: "object",
@@ -349,14 +372,13 @@ export default {
               name: "photo",
               title: "Bilete",
               type: "image",
-              options: { hotspot: true },
+              options: { hotspot: { previews: [{ title: "Portrett", aspectRatio: 1 }] } },
               fields: [
                 {
                   name: "alt",
-                  title: "Alt-tekst",
+                  title: "Kva viser biletet?",
                   type: "string",
-                  validation: (Rule) =>
-                    Rule.required().warning("Hugs alt-tekst på spelarbilete"),
+                  validation: (Rule) => Rule.required().warning("Skriv kort kva biletet viser."),
                 },
               ],
             },
@@ -364,17 +386,18 @@ export default {
               name: "caps",
               title: "Landskampar",
               type: "number",
-              description: "Antal A-landskampar. Lat stå tom om ukjent.",
+              description:
+                "Kor mange A-landskampar har spelaren? Lat feltet stå tomt om du er usikker.",
             },
             {
               name: "clubs",
               title: "Klubbar",
               type: "string",
-              description: "T.d. «Hertha Berlin, Borussia Mönchengladbach»",
+              description: "Til dømes «Hertha Berlin, Borussia Mönchengladbach».",
             },
             {
               name: "description",
-              title: "Beskriving",
+              title: "Kort om spelaren",
               type: "text",
               rows: 3,
             },
@@ -383,89 +406,12 @@ export default {
             select: {
               title: "name",
               caps: "caps",
+              media: "photo",
               clubs: "clubs",
             },
-            prepare({ title, caps, clubs }) {
-              const sub = [caps ? `${caps} A-kampar` : null, clubs]
-                .filter(Boolean)
-                .join(" · ");
-              return { title, subtitle: sub || "Spelar" };
-            },
-          },
-        },
-      ],
-    },
-    {
-      name: "teams",
-      title: "Lag",
-      type: "array",
-      group: "structured",
-      hidden: ({ document }) => document?.slug?.current !== "vare-lag",
-      description: "Presentasjon av aktive lag i klubben.",
-      of: [
-        {
-          type: "object",
-          fields: [
-            {
-              name: "teamName",
-              title: "Lagnamn",
-              type: "string",
-              validation: (Rule) => Rule.required(),
-            },
-            {
-              name: "season",
-              title: "Sesong",
-              type: "string",
-              description: "T.d. 2025/2026",
-            },
-            {
-              name: "description",
-              title: "Beskriving",
-              type: "text",
-              rows: 3,
-            },
-            {
-              name: "coach",
-              title: "Trenar",
-              type: "string",
-            },
-            {
-              name: "contactEmail",
-              title: "Kontakt-e-post",
-              type: "string",
-            },
-            {
-              name: "contactPhone",
-              title: "Kontakttelefon",
-              type: "string",
-            },
-            {
-              name: "photo",
-              title: "Lagbilete",
-              type: "image",
-              options: { hotspot: true },
-              fields: [
-                {
-                  name: "alt",
-                  title: "Alt-tekst",
-                  type: "string",
-                  description: "Beskriv kva som er på biletet.",
-                  validation: (Rule) =>
-                    Rule.required().warning("Hugs alt-tekst på lagbilete"),
-                },
-              ],
-            },
-          ],
-          preview: {
-            select: {
-              title: "teamName",
-              subtitle: "season",
-            },
-            prepare({ title, subtitle }) {
-              return {
-                title,
-                subtitle: subtitle || "Sesong ikkje angitt",
-              };
+            prepare({ title, caps, clubs, media }) {
+              const sub = [caps ? `${caps} A-kampar` : null, clubs].filter(Boolean).join(" · ");
+              return { title, media, subtitle: sub || "Spelar" };
             },
           },
         },
@@ -473,11 +419,11 @@ export default {
     },
     {
       name: "milestones",
-      title: "Utmerkingar",
+      title: "Merkedagar og utmerkingar",
       type: "array",
-      group: "structured",
+      group: "archive",
       hidden: ({ document }) => document?.slug?.current !== "om-klubben",
-      description: "Prisar, æresmedlemmar og viktige milepælar — nyaste øvst.",
+      description: "Legg inn viktige hendingar i klubbarkivet. Dei nyaste kjem først.",
       of: [
         {
           type: "object",
@@ -517,15 +463,20 @@ export default {
       ],
     },
     {
+      ...body,
+      description:
+        "Vel «Mellomtittel» for å starte ein ny del. Legg inn bilete og knappar med plussknappen.",
+    },
+    {
       name: "metaDescription",
-      title: "Metabeskriving",
+      title: "Tekst ved deling",
       type: "text",
       rows: 2,
       group: "seo",
       description:
-        "Kort beskriving for Google og sosiale medium (120–160 teikn).",
+        "Skriv ei setning eller to om sida. Teksten kan bli vist i Google og på sosiale medium.",
       validation: (Rule) =>
-        Rule.max(160).warning("Over 160 teikn – Google kutter teksten i søkeresultatet"),
+        Rule.max(160).warning("Bruk helst høgst 160 teikn. Google kan korte ned teksten."),
     },
     {
       name: "ogImage",
@@ -533,13 +484,13 @@ export default {
       type: "image",
       group: "seo",
       description:
-        "Biletet som visast når sida delast på Facebook, Messenger osv. Fell tilbake på toppbiletet.",
-      options: { hotspot: true },
+        "Vel eit eige bilete for deling. Lèt du feltet stå tomt, brukar vi hovudbiletet.",
+      options: sharingOptions,
     },
   ],
   orderings: [
     {
-      title: "Menyrekkefølge",
+      title: "Rekkjefølgje i menyen",
       name: "navigationOrderAsc",
       by: [{ field: "navigationOrder", direction: "asc" }],
     },
@@ -553,13 +504,19 @@ export default {
     select: {
       title: "title",
       navTitle: "navigationTitle",
-      slug: "slug.current",
+      media: "heroImage",
       hidden: "showInNavigation",
     },
-    prepare({ title, navTitle, slug, hidden }) {
+    prepare({ title, navTitle, media, hidden }) {
       return {
         title,
-        subtitle: `${slug ? `/${slug}/` : ""}${hidden === false ? " · skjult frå meny" : navTitle ? ` · ${navTitle}` : ""}`,
+        media,
+        subtitle:
+          hidden === false
+            ? "Skjult frå menyen"
+            : navTitle && navTitle !== title
+              ? "I menyen · " + navTitle
+              : undefined,
       };
     },
   },

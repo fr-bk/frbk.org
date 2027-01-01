@@ -1,0 +1,126 @@
+---
+import Photo from "./Photo.astro";
+import Shirt from "./Shirt.astro";
+import { phoneHref, type teamList } from "../lib/teams.js";
+import { cleanStega } from "../lib/sanity.js";
+
+interface Props {
+  teams: ReturnType<typeof teamList>;
+}
+
+const { teams } = Astro.props;
+---
+
+<section class="teams" aria-label="Aktive lag">
+  {teams.map((team) => (
+    <article class="team" id={"lag-" + team._key}>
+      <Shirt number={team.number} />
+      <header>
+        {team.season && <div class="kicker">{team.season}</div>}
+        <h2>{team.heading}</h2>
+      </header>
+      <div class="team-info">
+        {team.training && (
+          <p>
+            <strong>{team.training}</strong>
+          </p>
+        )}
+        {team.description && <p>{team.description}</p>}
+        {team.coach && <p>Trenar: {team.coach}</p>}
+        <div class="team-contact">
+          {team.contactPhone && <a href={phoneHref(team.contactPhone)}>{team.contactPhone}</a>}
+          {team.contactEmail && (
+            <a href={"mailto:" + cleanStega(team.contactEmail)}>{team.contactEmail}</a>
+          )}
+          {!team.contactPhone && !team.contactEmail && (
+            <a href="/kontakt/">
+              Spør om trening<span class="sr"> for {team.label}</span>
+            </a>
+          )}
+        </div>
+      </div>
+      {team.photoRef?.asset && (
+        <figure>
+          <Photo
+            image={team.photoRef}
+            alt={team.label}
+            width={960}
+            sizes="(max-width: 760px) 90vw, 25vw"
+          />
+          {team.photoRef.caption && <figcaption>{team.photoRef.caption}</figcaption>}
+        </figure>
+      )}
+    </article>
+  ))}
+</section>
+
+<style>
+  .team {
+    display: grid;
+    grid-template-columns: clamp(72px, 7vw, 110px) minmax(0, 1fr) 31%;
+    gap: 0.65em 3vw;
+    padding-block: var(--space);
+    align-items: start;
+    border-bottom: 1px solid var(--line);
+  }
+  .team:first-of-type {
+    padding-top: 0;
+  }
+  .team:last-of-type {
+    padding-bottom: 0;
+    border: 0;
+  }
+  .team :global(.kit) {
+    width: 100%;
+    grid-row: 1 / 3;
+    transform: rotate(-5deg);
+    filter: drop-shadow(2px 3px 0 #0b2e4217);
+  }
+  .team header {
+    align-self: end;
+  }
+  .team-info {
+    grid-column: 2;
+    line-height: 1.48;
+    max-width: 58ch;
+  }
+  .team-info p + p {
+    margin-top: 0.27em;
+  }
+  .team-contact {
+    margin-top: 0.75em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    font-weight: 660;
+  }
+  figure {
+    grid-area: 1/3/3;
+    align-self: center;
+  }
+  figure :global(img) {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  @media (max-width: 760px) {
+    .team {
+      grid-template-columns: 16% 1fr;
+      column-gap: 5%;
+      align-items: center;
+    }
+    .team :global(.kit) {
+      grid-row: auto;
+    }
+    .team header {
+      align-self: center;
+    }
+    .team-info,
+    figure {
+      grid-area: auto / 1 / auto / -1;
+    }
+    figure {
+      margin-top: 0.5em;
+    }
+  }
+</style>

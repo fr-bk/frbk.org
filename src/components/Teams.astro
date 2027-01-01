@@ -1,0 +1,117 @@
+---
+import Arrow from "./Arrow.astro";
+import Shirt from "./Shirt.astro";
+import { cleanStega } from "../lib/sanity.js";
+import { phoneHref, teamList } from "../lib/teams.js";
+import "../styles/teams.css";
+import type { Team } from "../lib/types";
+
+interface Props {
+  teams: Team[];
+}
+
+const teams = teamList(
+  Astro.props.teams.map((team) => ({ ...team, teamName: cleanStega(team.teamName) })),
+);
+---
+
+<section class="shell locker band" id="lag" aria-labelledby="laghead">
+  <div class="shead">
+    <h2 id="laghead">Lag og trening</h2>
+    <a href="/vare-lag/" class="txtlink">
+      Alle laga <Arrow />
+    </a>
+  </div>
+  <div class="rack" style={{ "--count": Math.min(teams.length, 6) }}>
+    {teams.map((team) => (
+      <a class="kitbtn" href={"#lag-" + team._key} id={"shirt-" + team._key}>
+        <span class="jersey">
+          <Shirt number={team.number} hanging />
+        </span>
+        <span class="teamLabel">
+          <span class="full">{team.label}</span>
+          <span class="abbr">{team.short}</span>
+        </span>
+      </a>
+    ))}
+  </div>
+  <div class="info">
+    {teams.map((team) => (
+      <div class="infoItem" id={"lag-" + team._key} tabindex="0">
+        <div class="teamTitle">
+          {team.training && <div class="kicker">{team.heading}</div>}
+          <h3>{team.training || team.heading}</h3>
+        </div>
+        <div class="teamCopy">
+          {team.description && <p>{team.description}</p>}
+          {team.coach && <p class="coach">Trenar: {team.coach}</p>}
+        </div>
+        {team.contactPhone ? (
+          <a class="txtlink" href={phoneHref(team.contactPhone)}>
+            {team.contactPhone} <Arrow />
+          </a>
+        ) : (
+          <a
+            class="txtlink"
+            href={team.contactEmail ? "mailto:" + cleanStega(team.contactEmail) : "/kontakt/"}
+          >
+            Spør om trening <Arrow />
+          </a>
+        )}
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  // Lenkene fungerer òg utan JavaScript. Med JavaScript blir dei ei faneliste.
+  const rack = document.querySelector<HTMLElement>(".rack")!;
+  const tabs = [...rack.querySelectorAll<HTMLAnchorElement>(".kitbtn")];
+  const panels = tabs.map((tab) => document.getElementById(tab.hash.slice(1))!);
+  rack.setAttribute("role", "tablist");
+  rack.setAttribute("aria-label", "Vel lag");
+
+  function select(index: number) {
+    tabs.forEach((tab, i) => {
+      tab.setAttribute("aria-selected", String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+      panels[i].hidden = i !== index;
+    });
+  }
+  tabs.forEach((tab, index) => {
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", panels[index].id);
+    panels[index].setAttribute("role", "tabpanel");
+    panels[index].setAttribute("aria-labelledby", tab.id);
+    tab.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      select(index);
+      history.replaceState(null, "", tab.hash);
+    });
+    tab.addEventListener("keydown", (event) => {
+      const keys: Record<string, number> = {
+        ArrowRight: (index + 1) % tabs.length,
+        ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+        " ": index,
+      };
+      const next = keys[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      tabs[next].click();
+      tabs[next].focus();
+    });
+  });
+  function fromHash() {
+    const index = tabs.findIndex((tab) => tab.hash === location.hash);
+    if (index >= 0) {
+      select(index);
+      document.getElementById("lag")?.scrollIntoView();
+    }
+  }
+  select(0);
+  fromHash();
+  window.addEventListener("hashchange", fromHash);
+</script>

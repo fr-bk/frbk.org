@@ -1,0 +1,324 @@
+.rack {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  padding: 12px 0 0;
+  margin-block: clamp(30px, 3vw, 54px) 28px;
+}
+.rack:before,
+.rack .kitbtn:after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  top: 14px;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(
+    0deg,
+    #365060 0 30%,
+    #5c7a87 30% 57%,
+    #b4c4c5 57% 72%,
+    #4c6277 73% 100%
+  );
+  box-shadow: 0 3px 0 #0b283815;
+}
+.rack .kitbtn:after {
+  display: none;
+  top: 2px;
+}
+.rack:after {
+  content: "";
+  height: 14px;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: 11px;
+  background: linear-gradient(
+    90deg,
+    var(--ink) 0 5px,
+    transparent 5px calc(100% - 5px),
+    var(--ink) calc(100% - 5px)
+  );
+  position: absolute;
+}
+.kitbtn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(13px, 1.3vw, 24px);
+  text-decoration: none;
+  text-align: center;
+  min-width: 0;
+}
+.jersey {
+  width: min(70%, 208px);
+  display: block;
+  pointer-events: none;
+  position: relative;
+}
+.kit {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(3px 5px 0 #0b2e4217);
+  transform-origin: 50% 4%;
+  transform: rotate(var(--tilt, 1deg));
+  transition:
+    transform 0.34s cubic-bezier(0.36, 0.96, 0.54, 1.26),
+    filter 0.3s;
+}
+.kitbtn:nth-child(1) {
+  --tilt: -2.7deg;
+}
+.kitbtn:nth-child(2) {
+  --tilt: 2deg;
+}
+.kitbtn:nth-child(3) {
+  --tilt: -1deg;
+}
+.kitbtn:nth-child(4) {
+  --tilt: 3.5deg;
+}
+.kitbtn[aria-selected="true"] .kit {
+  transform: scale(1.035) rotate(-2.5deg);
+  filter: drop-shadow(4px 8px 0 #1539542b);
+}
+.teamLabel {
+  display: inline-block;
+  position: relative;
+  letter-spacing: -0.03em;
+  font-weight: 710;
+  font-size: clamp(16px, 1.47vw, 23px);
+  overflow-wrap: anywhere;
+  padding: 7px 2px;
+}
+.teamLabel:after {
+  position: absolute;
+  content: "";
+  clip-path: polygon(
+    0% 46%,
+    15% 27%,
+    87% 0,
+    99% 8%,
+    95% 29%,
+    100% 75%,
+    46% 69%,
+    12% 93%,
+    0 100%,
+    4% 60%
+  );
+  height: 6px;
+  left: -4%;
+  width: 108%;
+  bottom: 0;
+  transform-origin: 0 0;
+  background: var(--scarlet);
+  transform: scaleX(0);
+  transition: transform 0.16s;
+}
+.kitbtn[aria-selected="true"] .teamLabel:after {
+  transform: scaleX(1);
+}
+.kitbtn[aria-selected="true"]:before {
+  border: 6px solid transparent;
+  position: absolute;
+  left: calc(50% - 6px);
+  bottom: -29px;
+  content: "";
+  border-bottom-color: #19354b;
+}
+@media (hover: hover) {
+  .kitbtn:hover .kit {
+    transform: rotate(calc(var(--tilt) * -1.5)) scale(1.042);
+  }
+  .kitbtn[aria-selected="false"]:hover .teamLabel:after {
+    transform: scaleX(1);
+    background: #a3c1d7;
+  }
+}
+.kitbtn:focus-visible .kit {
+  transform: rotate(0deg) scale(1.04);
+}
+.abbr {
+  display: none;
+}
+.info {
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+}
+.infoItem {
+  padding: clamp(26px, 2vw, 42px) 0;
+  display: grid;
+  grid-template-columns: 1.1fr 1.4fr minmax(135px, auto);
+  gap: clamp(30px, 4vw, 76px);
+  align-items: center;
+}
+.infoItem p {
+  max-width: 54ch;
+  line-height: 1.52;
+  font-size: clamp(16px, 1.22vw, 20px);
+}
+.infoItem:not([hidden]) {
+  animation: lift 0.24s ease;
+}
+@keyframes lift {
+  from {
+    opacity: 0.34;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.coach {
+  font-weight: 620;
+  margin-top: 0.3em;
+}
+.infoItem > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.infoItem + .infoItem {
+  border-top: 1px solid var(--line);
+}
+.infoItem[role="tabpanel"] {
+  border-top: 0;
+}
+
+@media (max-width: 900px) {
+  .rack:has(> :nth-child(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.rack:has(> :nth-child(5)) {
+  row-gap: 22px;
+}
+.rack:has(> :nth-child(5)):before,
+.rack:has(> :nth-child(5)):after {
+  display: none;
+}
+.rack:has(> :nth-child(5)) .kitbtn:after {
+  display: block;
+}
+@media (max-width: 540px) {
+  .rack:has(> :nth-child(5)) .kitbtn:after {
+    height: 4px;
+    top: 0;
+  }
+}
+
+.rack:has(> :nth-child(5)) .kitbtn[aria-selected="true"]:before {
+  display: none;
+}
+@media (max-width: 1000px) {
+  .infoItem {
+    grid-template-columns: 1fr 1.2fr auto;
+    gap: 24px;
+  }
+  .jersey {
+    width: 75%;
+  }
+}
+@media (max-width: 930px) {
+  .infoItem {
+    grid-template-columns: 1fr 1.2fr;
+    row-gap: 18px;
+  }
+  .infoItem > a {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .teamCopy {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .teamLabel {
+    font-size: 15px;
+  }
+  .rack {
+    margin-top: 24px;
+  }
+}
+@media (max-width: 818px) {
+  .teamLabel {
+    font-size: 14px;
+  }
+}
+@media (max-width: 759px) {
+  .abbr {
+    display: inline;
+  }
+  .full {
+    display: none;
+  }
+  .jersey {
+    width: 86%;
+  }
+  .infoItem {
+    display: block;
+    padding-block: 22px;
+  }
+  .infoItem h3 {
+    font-size: 25px;
+  }
+  .infoItem p {
+    margin: 10px 0;
+    font-size: 16px;
+  }
+  .kicker {
+    margin-bottom: 5px;
+  }
+  .infoItem .txtlink {
+    margin-top: 2px;
+    padding-block: 10px;
+  }
+}
+@media (max-width: 540px) {
+  .rack {
+    margin: 15px -1.75vw 19px;
+  }
+  .rack:before {
+    top: 12px;
+    height: 4px;
+    left: 3%;
+    right: 3%;
+  }
+  .rack:after {
+    top: 10px;
+    height: 8px;
+    left: 3%;
+    right: 3%;
+  }
+  .jersey {
+    width: 92%;
+  }
+  .kitbtn {
+    gap: 9px;
+  }
+  .teamLabel {
+    font-size: clamp(12.5px, 3.5vw, 16px);
+    font-weight: 730;
+    padding-inline: 0;
+  }
+  .kitbtn[aria-selected="true"]:before {
+    bottom: -19px;
+  }
+  .teamLabel:after {
+    height: 4px;
+  }
+  .kit {
+    filter: drop-shadow(1px 2px 0 #0b2e4217);
+  }
+  .kitbtn[aria-selected="true"] .kit {
+    filter: drop-shadow(2px 3px 0 #0b2e422f);
+  }
+}
+@media (forced-colors: active) {
+  .kitbtn[aria-selected="true"] {
+    outline: 3px solid SelectedItem;
+  }
+}

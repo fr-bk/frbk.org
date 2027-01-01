@@ -1,12 +1,14 @@
 ---
+import { cleanStega } from "../lib/sanity.js";
+import { safeHref } from "../lib/content.js";
 const { node } = Astro.props;
+const href = safeHref(cleanStega(node.href));
 ---
-<div class="prose-cta">
-  <a
-    href={node.href}
-    role="button"
-    class={node.variant === "secondary" ? "secondary" : undefined}
-  >
-    {node.label}
-  </a>
-</div>
+
+{href && (
+  <p class="prose-cta">
+    <a href={href} class:list={["primary", { secondary: node.variant === "secondary" }]}>
+      {node.label}
+    </a>
+  </p>
+)}

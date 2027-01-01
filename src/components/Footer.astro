@@ -1,10 +1,40 @@
-<footer class="container">
-  <small class="footer-meta">
-    <span class="footer-title">© {new Date().getFullYear()} Fiksdal/Rekdal ballklubb</span>
-    <img class="footer-logo" src="/img/FRBK.svg" alt="FRBK logo">
-    <span class="footer-tagline">Fotballglede for alle sidan 1979</span>
-  </small>
-  <small class="footer-legal">
-    <a href="/personvern/">Personvern</a>
-  </small>
+---
+import type { Navigation as Props } from "../lib/types";
+import Balls from "./Balls.astro";
+import Identity from "./Identity.astro";
+
+const { clubPages, facebookUrl, joinUrl, contact, hasFairPlay, hasTeams } = Astro.props;
+---
+
+<footer class="site-footer">
+  <div class="shell">
+    <nav class="colophon" id="snarvegar" aria-label="Snarvegar">
+      <div>
+        <Identity />
+        <p>Fotball i Fiksdal og Rekdal sidan 1979.</p>
+      </div>
+      <div>
+        {hasTeams && <a href="/vare-lag/">Lag og trening</a>}
+        <a href="/#kampar">Kampar</a>
+        <a href="/nyheter/">Nyheiter</a>
+        <a href={joinUrl}>Meld deg inn</a>
+      </div>
+      <div>
+        {clubPages.map(({ href, label }) => (
+          <a href={href}>{label}</a>
+        ))}
+      </div>
+      <div>
+        {contact && <a href="/kontakt/">Kontakt</a>}
+        {hasFairPlay && <a href="/fair-play/">Fair Play</a>}
+        {facebookUrl && <a href={facebookUrl}>Facebook</a>}
+        <a href="/personvern/">Personvern</a>
+      </div>
+    </nav>
+    <div class="credit">
+      <span>© {new Date().getFullYear()} Fiksdal/Rekdal ballklubb</span>
+      <Balls />
+      <a href="#topp">Til toppen ↑</a>
+    </div>
+  </div>
 </footer>

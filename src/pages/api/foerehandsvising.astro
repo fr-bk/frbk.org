@@ -1,0 +1,75 @@
+---
+import ClubPage from "../../components/ClubPage.astro";
+import NewsArticle from "../../components/NewsArticle.astro";
+import News from "../../components/News.astro";
+import Poster from "../../components/Poster.astro";
+import Sponsors from "../../components/Sponsors.astro";
+import ShirtDefs from "../../components/ShirtDefs.astro";
+import "../../styles/base.css";
+import "../../styles/pages.css";
+
+// Denne ruta kan berre teikne innhaldet ho får frå Studio. Ho har ingen
+// tilgang til utkast, hentar ingen dokument og lagrar ikkje resultatet.
+const { request, response } = Astro;
+const headers = request.headers;
+const maxSize = 512 * 1024;
+if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
+if (headers.get("origin") !== Astro.url.origin) return new Response(null, { status: 403 });
+if (headers.get("content-type") !== "application/json") return new Response(null, { status: 415 });
+if (Number(headers.get("content-length")) > maxSize) return new Response(null, { status: 413 });
+const text = await request.text();
+if (text.length > maxSize) return new Response(null, { status: 413 });
+let page;
+try {
+  page = JSON.parse(text);
+} catch {
+  return new Response(null, { status: 400 });
+}
+if (!["nyhet", "side", "hjemmeside"].includes(page?._type)) {
+  return new Response(null, { status: 400 });
+}
+response.headers.set("Cache-Control", "private, no-store");
+response.headers.set("Content-Type", "text/plain; charset=utf-8");
+response.headers.set("X-Content-Type-Options", "nosniff");
+response.headers.set("X-Robots-Tag", "noindex, nofollow");
+response.headers.set("Content-Security-Policy", "sandbox; default-src 'none'");
+---
+
+<!doctype html>
+<html lang="nn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https://cdn.sanity.io data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Førehandsvising</title>
+  </head>
+  <body>
+    <ShirtDefs />
+    {page._type === "nyhet" && (
+      page.list ? (
+        <main class="page-content shell"><News stories={[page]} archive /></main>
+      ) : (
+        <main class="shell inner-page"><NewsArticle nyhet={page} /></main>
+      )
+    )}
+    {page._type === "side" && <ClubPage page={page} slug={page.slug} />}
+    {page._type === "hjemmeside" && (
+      <>
+        <Poster invitation={page.invitation} hasTeams joinUrl="#" />
+        <p class="automatic">Her kjem lag, kampar og nyheiter automatisk.</p>
+        <Sponsors sponsors={page.sponsors} />
+      </>
+    )}
+  </body>
+</html>
+
+<style>
+  .automatic {
+    padding: 3em 1em;
+    text-align: center;
+    color: var(--worn);
+  }
+</style>

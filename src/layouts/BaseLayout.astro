@@ -1,58 +1,77 @@
 ---
+import "../styles/base.css";
+import type { MenuPage } from "../lib/types";
+import { clubDescription, membershipUrl, safeHref } from "../lib/content.js";
+import Find from "../components/Find.astro";
 import Header from "../components/Header.astro";
+import ShirtDefs from "../components/ShirtDefs.astro";
 import Footer from "../components/Footer.astro";
 import { VisualEditing } from "@sanity/astro/visual-editing";
 import { cleanStega, loadQuery, presentationEnabled } from "../lib/sanity.js";
-import { navigationPagesQuery, globalConfigQuery } from "../lib/queries.js";
+import { directoryQuery, globalConfigQuery } from "../lib/queries.js";
 
 const {
   title,
   description,
   ogImage,
-  heroImage = "/img/hero-fotballbane.jpg",
-  heroPosition = "center",
-  isHome = false,
+  fullWidth = false,
+  config,
   jsonLd = null,
 } = Astro.props;
 
-const [navigationPages, globalConfig] = await Promise.all([
-  loadQuery(navigationPagesQuery),
-  loadQuery(globalConfigQuery),
+const [directory, globalConfig] = await Promise.all([
+  Astro.props.directory ?? loadQuery(directoryQuery),
+  config ?? loadQuery(globalConfigQuery),
 ]);
-const facebookUrl = globalConfig?.facebookUrl ?? null;
+// «Finn svar» brukar alle dei publiserte sidene, også dei som er skjulte i menyen.
+const pages = (directory.pages as MenuPage[]).filter((page) => page.showInNavigation !== false);
+const has = (slug: string) => pages.some((page) => page.slug === slug);
+const lag = pages.find((page) => page.slug === "vare-lag");
+const navigation = {
+  links: [
+    ...(lag ? [{ href: directory.teams?.length ? "/#lag" : "/vare-lag/", label: "Lag og trening" }] : []),
+    { href: "/#kampar", label: "Kampar" },
+    { href: "/nyheter/", label: "Nyheiter" },
+    ...(has("fair-play") ? [{ href: "/fair-play/", label: "Fair Play" }] : []),
+  ],
+  clubPages: pages
+    .filter((page) => !["vare-lag", "kontakt", "fair-play"].includes(page.slug))
+    .map((page) => ({ href: "/" + page.slug + "/", label: page.navigationTitle || page.title })),
+  contact: has("kontakt"),
+  hasTeams: has("vare-lag"),
+  hasFairPlay: has("fair-play"),
+  facebookUrl: safeHref(cleanStega(globalConfig?.facebookUrl)),
+  joinUrl: safeHref(cleanStega(globalConfig?.membershipUrl)) || membershipUrl,
+};
 
 const siteTitle = "Fiksdal/Rekdal ballklubb";
 const pageTitle = title ? `${cleanStega(title)} | ${siteTitle}` : siteTitle;
-const pageDescription =
-  cleanStega(description) ??
-  "Fotballglede for alle sidan 1979 – ein inkluderande fotballklubb i Møre og Romsdal.";
+const pageDescription = cleanStega(description)?.trim() || clubDescription;
 const siteUrl = Astro.site ?? "https://frbk.org";
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
 const ogImageUrl = cleanStega(ogImage) ?? new URL("/img/hero-fotballbane.jpg", siteUrl).href;
-const cleanHeroImage = cleanStega(heroImage);
-const cleanHeroPosition = cleanStega(heroPosition);
 ---
 
 <!doctype html>
-<html lang="nb" data-theme="" class="no-js">
+<html lang="nn">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" type="image/svg+xml" href="/img/FRBK.svg" />
+    <link rel="preload" href="/fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     <link rel="canonical" href={canonicalUrl} />
 
     <!-- Studio har eiga side. Ikkje tel førehandsvisinga i Studio si iframe. -->
-    {import.meta.env.PROD && (
-      <script is:inline>
-        if (window.self === window.top) {
-          const analytics = document.createElement("script");
-          analytics.src = "/_vercel/insights/script.js";
-          analytics.defer = true;
-          document.head.appendChild(analytics);
-        }
-      </script>
-    )}
+    {import.meta.env.PROD && <script is:inline>
+      if (window.self === window.top) {
+        const analytics = document.createElement("script");
+        analytics.src = "/_vercel/insights/script.js";
+        analytics.defer = true;
+        document.head.appendChild(analytics);
+      }
+    </script>}
 
     <!-- Open Graph / sosiale medium -->
     <meta property="og:type" content="website" />
@@ -64,70 +83,47 @@ const cleanHeroPosition = cleanStega(heroPosition);
     <meta name="twitter:card" content="summary_large_image" />
 
     <!-- JSON-LD: Organisasjon -->
-    <script type="application/ld+json" set:html={JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "SportsOrganization",
-      "name": "Fiksdal/Rekdal Ballklubb",
-      "alternateName": "FRBK",
-      "url": "https://frbk.org",
-      "foundingDate": "1979-11-18",
-      "sport": "Association Football",
-      "description": "Fotballglede for alle sidan 1979 – ein inkluderande fotballklubb i Møre og Romsdal.",
-      "address": {
-        "@type": "PostalAddress",
-        "addressRegion": "Møre og Romsdal",
-        "addressCountry": "NO"
-      },
-      "email": "fiksdalrekdalbk2@gmail.com",
-      "sameAs": ["https://www.fb.com/p/FiksdalRekdal-Ballklubb-100057307494090/"]
-    }).replace(/</g, "\\u003c")} />
-
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "SportsOrganization",
+        name: "Fiksdal/Rekdal Ballklubb",
+        alternateName: "FRBK",
+        url: "https://frbk.org",
+        foundingDate: "1979-11-18",
+        sport: "Association Football",
+        description: clubDescription,
+        address: {
+          "@type": "PostalAddress",
+          addressRegion: "Møre og Romsdal",
+          addressCountry: "NO",
+        },
+        email: cleanStega(globalConfig?.clubEmail) || undefined,
+        sameAs: ["https://www.fb.com/p/FiksdalRekdal-Ballklubb-100057307494090/"],
+      }).replace(/</g, "\\u003c")}
+    />
     <slot name="head" />
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
-
-    <!-- Unngå flash av feil tema ved sidelasting -->
-    <script is:inline>
-      (function () {
-        document.documentElement.classList.remove("no-js");
-        document.documentElement.classList.add("js");
-        var t = localStorage.getItem("frbk-theme");
-        if (t === "light" || t === "dark") {
-          document.documentElement.setAttribute("data-theme", t);
-        }
-      })();
-    </script>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.1.1/css/pico.min.css" integrity="sha384-L1dWfspMTHU/ApYnFiMz2QID/PlP1xCW9visvBdbEkOLkSSWsP6ZJWhPw6apiXxU" crossorigin="anonymous" />
-    <link rel="stylesheet" href="/css/custom.css" />
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />
+    )}
   </head>
   <body>
-    <a href="#main-content" class="skip-link">Hopp til innhald</a>
-    {
-      isHome ? (
-        <section
-          class="masthead masthead--hero"
-          style={`--masthead-image: url('${cleanHeroImage}'); --masthead-position: ${cleanHeroPosition};`}
-        >
-          <Header navigationPages={navigationPages} facebookUrl={facebookUrl} />
-          <div class="container masthead__content">
-            <slot name="hero" />
-          </div>
-        </section>
-      ) : (
-        <section
-          class="masthead"
-          style={`--masthead-image: url('${cleanHeroImage}'); --masthead-position: ${cleanHeroPosition};`}
-        >
-          <Header navigationPages={navigationPages} facebookUrl={facebookUrl} />
-        </section>
-      )
-    }
-    <main class="container" id="main-content" tabindex="-1">
+    <a href="#main-content" class="skip">
+      Hopp til innhaldet
+    </a>
+    <ShirtDefs />
+    <Header {...navigation} />
+    <main class:list={{ "shell inner-page": !fullWidth }} id="main-content" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    <Footer {...navigation} />
+    <Find
+      directory={directory}
+      joinUrl={navigation.joinUrl}
+      facebookUrl={navigation.facebookUrl}
+      matches={Astro.props.matches}
+    />
     {presentationEnabled && <VisualEditing enabled zIndex={1000} />}
-    <script src="/js/theme.js" defer></script>
-    <script src="/js/chat.js" defer></script>
   </body>
 </html>

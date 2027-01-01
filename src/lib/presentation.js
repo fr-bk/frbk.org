@@ -4,7 +4,7 @@ export const presentationResolve = {
   locations: {
     hjemmeside: defineLocations({
       select: {
-        title: "heroTitle",
+        title: "invitation",
       },
       resolve: (doc) => ({
         locations: [
@@ -31,6 +31,9 @@ export const presentationResolve = {
               title: doc?.title || "Side",
               href: `/${doc.slug}/`,
             },
+            ...(doc.slug === "vare-lag"
+              ? [{ title: "Lag og trening på framsida", href: "/#lag" }]
+              : []),
           ],
         };
       },

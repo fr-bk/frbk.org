@@ -1,91 +1,140 @@
 ---
-import { cleanStega } from "../lib/sanity.js";
+import type { Navigation as Props } from "../lib/types";
+import Identity from "./Identity.astro";
+import Arrow from "./Arrow.astro";
 
-const { navigationPages = [], facebookUrl = null } = Astro.props;
-const { pathname } = Astro.url;
-
-const cleanFacebookUrl = facebookUrl ? cleanStega(facebookUrl) : null;
-
-const secondarySlugs = ["styre", "utleie", "dokumenter"];
-const primaryPages = navigationPages.filter(p => !secondarySlugs.includes(cleanStega(p.slug)));
-const secondaryPages = navigationPages.filter(p => secondarySlugs.includes(cleanStega(p.slug)));
+const { links, clubPages, facebookUrl, joinUrl } = Astro.props;
+const current = (url: string): "page" | undefined =>
+  Astro.url.pathname === url ? "page" : undefined;
 ---
 
-<header class="container">
-  <nav class="site-nav" aria-label="Hovedmeny">
-    <ul class="nav-brand">
-      <li>
-        <strong>
-          <a class="site-logo-link" href="/" aria-label="Hjem">
-            <img class="site-logo" src="/img/FRBK.svg" alt="FRBK logo">
-          </a>
-        </strong>
-      </li>
-    </ul>
-    <ul id="site-nav-links" class="nav-links">
-      <li><a href="/" aria-current={pathname === "/" ? "page" : undefined}>Heim</a></li>
-      <li><a href="/nyheter/" aria-current={pathname.startsWith("/nyheter") ? "page" : undefined}>Nyheiter</a></li>
-      {primaryPages.map((page) => {
-        const slug = cleanStega(page.slug);
-        const label = cleanStega(page.navigationTitle ?? page.title);
-        return (
-          <li><a href={`/${slug}/`} aria-current={pathname === `/${slug}/` ? "page" : undefined}>{label}</a></li>
-        );
-      })}
-      {secondaryPages.length > 0 && (
-        <li class="nav-dropdown">
-          <button class="nav-dropdown__toggle" aria-expanded="false" aria-haspopup="true">
-            Meir
-            <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
-              <path d="M1.5 5.5l6.5 6 6.5-6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-          <ul class="nav-dropdown__menu" role="menu">
-            {secondaryPages.map((page) => {
-              const slug = cleanStega(page.slug);
-              const label = cleanStega(page.navigationTitle ?? page.title);
-              return (
-                <li role="none">
-                  <a href={`/${slug}/`} role="menuitem" aria-current={pathname === `/${slug}/` ? "page" : undefined}>{label}</a>
-                </li>
-              );
-            })}
-          </ul>
-        </li>
-      )}
-      {cleanFacebookUrl && (
-        <li class="nav-links__facebook">
-          <a href={cleanFacebookUrl} target="_blank" rel="noopener noreferrer" aria-label="FRBK på Facebook">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false" style="vertical-align: -2px; margin-right: 0.35rem;">
-              <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
-            </svg>
-            Facebook
-          </a>
-        </li>
-      )}
-    </ul>
-    <div class="nav-actions">
-      {cleanFacebookUrl && (
-        <a href={cleanFacebookUrl} class="nav-facebook nav-facebook--desktop" aria-label="FRBK på Facebook" target="_blank" rel="noopener noreferrer" title="Facebook">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false">
-            <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
+<header class="site-header" id="topp">
+  <nav class="shell top" aria-label="Hovudmeny">
+    <Identity />
+    <button
+      class="navButton"
+      id="navToggle"
+      aria-label="Meny"
+      aria-expanded="false"
+      aria-controls="navList"
+      hidden
+    >
+      <span>Meny</span>
+      <svg width="24" height="22" viewBox="0 0 24 22" aria-hidden="true">
+        <path d="M1 4H23M1 11H23M1 18H23" fill="none" stroke="currentColor" stroke-width="2" />
+      </svg>
+    </button>
+    <a class="menu-fallback" href="#snarvegar">
+      Meny ↓
+    </a>
+    <div class="navlist" id="navList">
+      {links.map(({ href, label }) => (
+        <a href={href} aria-current={current(href)}>
+          {label}
+        </a>
+      ))}
+      <details id="more" class:list={{ "only-join": !clubPages.length && !facebookUrl }}>
+        <summary>
+          Klubben
+          <svg width="14" height="9" viewBox="0 0 16 10" aria-hidden="true">
+            <path d="M2 2L8 8 14 2" stroke="currentColor" stroke-width="2" fill="none" />
           </svg>
+        </summary>
+        <div class="morelist">
+          {clubPages.map(({ href, label }) => (
+            <a href={href} aria-current={current(href)}>
+              {label}
+            </a>
+          ))}
+          {facebookUrl && (
+            <a href={facebookUrl} class="out">
+              Facebook <Arrow />
+            </a>
+          )}
+          <a href={joinUrl} class="member-link out">
+            Meld deg inn <Arrow />
+          </a>
+        </div>
+      </details>
+      {Astro.props.contact && (
+        <a href="/kontakt/" aria-current={current("/kontakt/")}>
+          Kontakt
         </a>
       )}
-      <button class="theme-toggle" type="button" aria-label="Bytt tema" title="Bytt tema" aria-pressed="false">
-        <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <circle cx="12" cy="12" r="4.5"></circle>
-          <path d="M12 2.5v2.5M12 19v2.5M4.5 12H2M22 12h-2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"></path>
-        </svg>
-        <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M20.5 15.6a8.5 8.5 0 1 1-8.1-12 7 7 0 1 0 8.1 12z"></path>
-        </svg>
-      </button>
-      <button class="menu-toggle" type="button" aria-label="Meny" aria-expanded="false" aria-controls="site-nav-links">
-        <span class="menu-toggle__bar"></span>
-        <span class="menu-toggle__bar"></span>
-        <span class="menu-toggle__bar"></span>
-      </button>
+      <a href={joinUrl} class="join out">
+        Meld deg inn <Arrow />
+      </a>
     </div>
+    <button
+      id="find-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="find"
+      hidden
+      aria-keyshortcuts="Meta+K Control+K"
+    >
+      <svg
+        class="glass"
+        aria-hidden="true"
+        focusable="false"
+        viewBox="0 0 32 32"
+        width="27"
+        height="27"
+        fill="none"
+      >
+        <path
+          d="M21 21 29 29"
+          stroke="currentColor"
+          stroke-width="3.6"
+          stroke-linecap="round"
+        ></path>
+        <circle cx="13" cy="13" r="10.65" stroke="currentColor" stroke-width="2.55"></circle>
+        <g fill="none" stroke="#0b2945" stroke-width=".86">
+          <circle cx="9.7" cy="11.5" r="3.8" fill="#f68726"></circle>
+          <circle cx="16.3" cy="11.5" r="3.8" fill="#95b9df"></circle>
+          <circle cx="13" cy="15.6" r="3.8" fill="#d73224"></circle>
+        </g>
+      </svg>
+      <span>Finn svar</span>
+      <kbd aria-hidden="true"></kbd>
+    </button>
   </nav>
 </header>
+
+<script>
+  const menu = document.querySelector<HTMLElement>("#navList")!;
+  const button = document.querySelector<HTMLButtonElement>("#navToggle")!;
+  const more = menu.querySelector<HTMLDetailsElement>("details");
+  const mobile = window.matchMedia("(max-width: 930px)");
+
+  function setOpen(open: boolean) {
+    button.setAttribute("aria-expanded", String(open));
+    menu.classList.toggle("opened", open);
+    if (more && !open) more.open = false;
+  }
+  function closeOutside(event: Event) {
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+    if (more && !more.contains(target)) more.open = false;
+    if (!button.contains(target) && !menu.contains(target)) setOpen(false);
+  }
+
+  button.hidden = false;
+  button.addEventListener("click", () => setOpen(!menu.classList.contains("opened")));
+  menu.addEventListener("click", (e) => {
+    if (e.target instanceof Element && e.target.closest("a")) setOpen(false);
+  });
+  document.addEventListener("click", closeOutside);
+  document.addEventListener("focusin", closeOutside);
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (more?.open) {
+      more.open = false;
+      more.querySelector("summary")?.focus();
+    } else if (menu.classList.contains("opened")) {
+      setOpen(false);
+      button.focus();
+    }
+  });
+  mobile.addEventListener("change", () => setOpen(false));
+</script>

@@ -1,0 +1,29 @@
+---
+import { cleanStega, urlFor } from "../lib/sanity.js";
+import { safeHref } from "../lib/content.js";
+import type { SanityImageObject } from "@sanity/image-url";
+
+type Sponsor = { name: string; url?: string | null; logoRef?: SanityImageObject | null };
+const sponsors: Sponsor[] = cleanStega(Astro.props.sponsors) ?? [];
+---
+
+{sponsors.length > 0 && (
+  <aside class="partners shell" aria-label="Samarbeidspartnarar">
+    <h2>På lag med oss</h2>
+    <div>
+      {sponsors.map((s) => {
+        const href = safeHref(s.url);
+        const logo = s.logoRef?.asset ? (
+          <img
+            src={urlFor(s.logoRef).width(430).fit("max").auto("format").url()}
+            alt={s.name}
+            loading="lazy"
+          />
+        ) : (
+          s.name
+        );
+        return href ? <a href={href}>{logo}</a> : <span>{logo}</span>;
+      })}
+    </div>
+  </aside>
+)}

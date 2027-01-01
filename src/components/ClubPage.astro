@@ -1,0 +1,99 @@
+---
+import PageIntro from "./PageIntro.astro";
+import Body from "./Body.astro";
+import About from "./About.astro";
+import FairPlay from "./FairPlay.astro";
+import TeamList from "./TeamList.astro";
+import Arrow from "./Arrow.astro";
+import { phoneHref, teamList } from "../lib/teams.js";
+import { pageBody, safeHref, takeLead } from "../lib/content.js";
+import type { Team } from "../lib/types";
+import { cleanStega } from "../lib/sanity.js";
+
+type ClubDocument = { title: string; year?: number | null; url: string };
+
+const { page, slug } = Astro.props;
+const title = page?.title ?? "Sida finst ikkje";
+const hero = page?.heroImageRef;
+const contacts = [...(page?.contactCards || []), ...(page?.boardMembers || [])];
+const teams = teamList(
+  (page?.teams ?? []).map((t: Team) => ({ ...t, teamName: cleanStega(t.teamName) })),
+);
+const about = slug === "om-klubben";
+const fairPlay = slug === "fair-play";
+const body = page ? pageBody({ ...page, slug }) : [];
+const { lead, rest } =
+  about || fairPlay || slug === "utleie" ? takeLead(body) : { lead: null, rest: body };
+const contactQuestion = new Map([
+  ["fair-play", "Er det noko du vil ta opp?"],
+  ["om-klubben", "Vil du hjelpe til i klubben?"],
+  ["styre", "Vil du ha tak i styret?"],
+]).get(slug);
+---
+
+<article class="club-page">
+  <PageIntro title={title} image={hero} lead={lead} fairPlay={fairPlay} />
+  <div
+    class:list={[
+      "shell page-content",
+      { "contact-page": slug === "kontakt" && contacts.length > 0 },
+    ]}
+  >
+    {!page && (
+      <a href="/" class="txtlink">
+        ← Til framsida
+      </a>
+    )}
+    {contacts.length > 0 && (
+      <section class="people" aria-label="Kontaktpersonar">
+        {contacts.map((person) => (
+          <div class="person">
+            {person.role && <div class="kicker">{person.role}</div>}
+            <h2>{person.name}</h2>
+            {person.phone && <a href={phoneHref(person.phone)}>{person.phone}</a>}
+            {person.email && <a href={"mailto:" + cleanStega(person.email)}>{person.email}</a>}
+            {safeHref(cleanStega(person.linkUrl)) && (
+              <a href={cleanStega(person.linkUrl)}>{person.linkLabel || "Opne lenke"}</a>
+            )}
+          </div>
+        ))}
+      </section>
+    )}
+    {teams.length > 0 && <TeamList teams={teams} />}
+
+    {page &&
+      (about ? (
+        <About page={page} blocks={rest} />
+      ) : fairPlay ? (
+        <FairPlay blocks={rest} />
+      ) : (
+        rest.length > 0 && (
+          <div class="prose__body">
+            <Body blocks={rest} />
+          </div>
+        )
+      ))}
+
+    {page?.documents?.length > 0 && (
+      <ul class="documents">
+        {page.documents.map((doc: ClubDocument) => (
+          <li>
+            <a class="out" href={safeHref(cleanStega(doc.url))}>
+              <span>{doc.title}</span>
+              {doc.year && <span>{doc.year}</span>}
+              <Arrow />
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+    {page && contactQuestion && (
+      <div class="page-contact">
+        <h2>{contactQuestion}</h2>
+        <a href="/kontakt/" class="txtlink">
+          Kontakt klubben <Arrow />
+        </a>
+      </div>
+    )}
+  </div>
+</article>

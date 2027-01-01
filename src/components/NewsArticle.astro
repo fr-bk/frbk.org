@@ -1,0 +1,36 @@
+---
+import Body from "./Body.astro";
+import Photo from "./Photo.astro";
+import { newsDate } from "../lib/content.js";
+
+const { nyhet } = Astro.props;
+---
+
+<article class="prose news-article">
+  <header class="article-header">
+    <div class="article-date">
+      <a href="/nyheter/">← Alle nyheiter</a>
+      <time class="when" datetime={nyhet.publishedAt}>
+        {newsDate(nyhet.publishedAt)}
+      </time>
+    </div>
+    <h1 class="article-title">{nyhet.title}</h1>
+    {nyhet.summary && <p class="article-lead">{nyhet.summary}</p>}
+  </header>
+  {nyhet.heroImageRef?.asset && (
+    <figure class="article-photo">
+      <Photo
+        image={nyhet.heroImageRef}
+        width={1600}
+        eager
+        sizes="(max-width:1024px) 89vw, 960px"
+      />
+      {nyhet.heroImageRef.caption && <figcaption>{nyhet.heroImageRef.caption}</figcaption>}
+    </figure>
+  )}
+  {nyhet.body && (
+    <div class="prose__body">
+      <Body blocks={nyhet.body} />
+    </div>
+  )}
+</article>

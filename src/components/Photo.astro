@@ -1,0 +1,38 @@
+---
+import { urlFor, cleanStega } from "../lib/sanity.js";
+
+const {
+  image,
+  width = 1200,
+  height,
+  sizes = "(max-width: 800px) 90vw, 760px",
+  eager = false,
+  alt = "",
+  class: className,
+} = Astro.props;
+const source = cleanStega(image);
+function url(w: number) {
+  const builder = urlFor(source).width(w).auto("format").quality(83);
+  return height
+    ? builder
+        .height(Math.round((w * height) / width))
+        .fit("crop")
+        .url()
+    : builder.fit("max").url();
+}
+const widths = [400, 720, 960, 1280].filter((w) => w < width).concat(width);
+---
+
+{source?.asset && (
+  <img
+    class={className}
+    src={url(width)}
+    srcset={widths.map((w) => url(w) + " " + w + "w").join(", ")}
+    sizes={sizes}
+    width={width}
+    height={height}
+    alt={source.alt || alt}
+    loading={eager ? "eager" : "lazy"}
+    decoding="async"
+  />
+)}

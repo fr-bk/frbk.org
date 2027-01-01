@@ -1,0 +1,604 @@
+.poster {
+  --sky: #9bcff1;
+  --haze: #ffedc9;
+  --glow: #ffc781;
+  --cloud: #fffbdf;
+  --fjord: #407b9c;
+  --fjordfar: #a3dee2;
+  --far: #9ab8cc;
+  --snow: #fff0d4;
+  --peak: #7196b6;
+  --shadow: #3c638e;
+  --glacier: #b3d3db;
+  --middle: #35597b;
+  --treefar: #245366;
+  --midpine: #153e4c;
+  --hill: #629270;
+  --pasture: #90ac69;
+  --hilltop: #d9c775;
+  --pine: #0b3540;
+  --sunwall: #ffddb2;
+  --roof: #102d40;
+  --glass: #153553;
+  --wall: #ede4cb;
+  --house: #da4c33;
+  --steel: #0b2945;
+  --poleHi: #467990;
+  --lamp: #adcbd6;
+  --green1: #97b649;
+  --green2: #287357;
+  --strip: #397b4f;
+  --grassSh: #10504e;
+  --chalk: #f3efc7;
+  --net: #fff4cf;
+  --bar: #0d3341;
+  --rail: #7c9e90;
+  --pitchad: #8dbbbd;
+  --fence: #173147;
+  --player: #0a2236;
+  --gull: #152a49;
+}
+.poster.lit {
+  --sky: #081d40;
+  --haze: #426999;
+  --glow: #df6272;
+  --cloud: #506f9e;
+  --fjord: #265475;
+  --fjordfar: #75a1b4;
+  --far: #5b77a1;
+  --snow: #90b6cf;
+  --peak: #364c79;
+  --shadow: #1a3460;
+  --glacier: #5378a1;
+  --middle: #132e56;
+  --treefar: #102947;
+  --midpine: #0a1f3a;
+  --hill: #244559;
+  --pasture: #375967;
+  --hilltop: #5e7992;
+  --pine: #07182c;
+  --sunwall: #8d535a;
+  --roof: #061328;
+  --glass: #ffdf81;
+  --wall: #c38c7c;
+  --house: #8c3d3f;
+  --steel: #061327;
+  --poleHi: #2a4770;
+  --lamp: #fffddc;
+  --green1: #3f8056;
+  --green2: #12313e;
+  --strip: #174a40;
+  --grassSh: #0c303d;
+  --chalk: #91c0af;
+  --net: #edf5de;
+  --bar: #254557;
+  --pitchad: #6b819e;
+  --fence: #15293c;
+  --player: #0a1529;
+  --gull: #0a1e3b;
+}
+.poster {
+  --p-cream: #f7f2cb;
+  --p-amber: #ffca6d;
+  --b-face: #132f43;
+  --b-deep: #0a1f30;
+  --pole-edge: #e8c798;
+}
+.poster.lit {
+  --p-cream: #fff5be;
+  --p-amber: #ffb74c;
+  --b-face: #071e35;
+  --b-deep: #06142a;
+  --pole-edge: #7794a7;
+}
+.poster {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1600/720;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--sky);
+}
+.view {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  bottom: 0;
+  left: 0;
+  z-index: -3;
+}
+.lit .lettering {
+  color: #fff4d6;
+}
+.poster.lit .primary {
+  background: var(--paper);
+  color: var(--ink);
+}
+.poster.lit .primary:hover {
+  background: #b8d9ee;
+}
+.lettering .primary .arr {
+  transform: rotate(90deg);
+}
+.lettering .primary:hover .arr {
+  transform: translateY(3px) rotate(90deg);
+}
+.twilight,
+.lit .sun {
+  opacity: 0;
+}
+.lit .twilight {
+  opacity: 1;
+}
+.lit .twilight.beams {
+  opacity: 0.66;
+}
+.lit .clouds {
+  opacity: 0.42;
+}
+.switch {
+  background: #082035;
+  padding: 3px;
+  border: 1px solid #8baab7;
+  border-radius: 20px;
+  width: 37px;
+  display: inline-block;
+}
+.switch:after {
+  content: "";
+  display: block;
+  background: #fff8dc;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+.lit .switch {
+  background: #ffb059;
+  border-color: #ffdf9b;
+}
+.lit .switch:after {
+  transform: translateX(15px);
+  background: #142941;
+}
+.poster .sun,
+.poster .twilight,
+.poster .clouds,
+.poster .gulls {
+  transition:
+    transform 1s ease,
+    opacity 0.55s;
+}
+.lit .sun {
+  transform: translate(10px, 120px);
+}
+.moon {
+  transform: translateY(80px);
+}
+.lit .moon {
+  transform: translateY(0);
+}
+.lit .gulls {
+  opacity: 0;
+  transform: translate(-115px, -32px);
+}
+.poster stop {
+  transition: stop-color 0.62s;
+}
+.poster,
+.lettering {
+  transition:
+    color 0.55s,
+    background-color 0.65s;
+}
+.poster path,
+.poster g,
+.poster rect {
+  transition:
+    color 0.62s,
+    fill 0.62s,
+    stroke 0.62s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .poster .tower .twilight {
+    transition: opacity 0.23s ease-out;
+  }
+  .poster.lit .tower .twilight {
+    transition-delay: var(--delay);
+  }
+  .poster.lit .beams {
+    transition: opacity 0.8s ease 0.18s;
+  }
+  .poster.lit .shimmer {
+    transform: translateX(20px);
+    transition: transform 1.8s;
+  }
+  .primary:active,
+  .sky-switch:active {
+    transform: translateY(1px);
+  }
+  @keyframes flagwave {
+    0%,
+    100% {
+      transform: none;
+    }
+    40% {
+      transform: skewY(-6deg) scaleX(0.96);
+    }
+    65% {
+      transform: skewY(3deg);
+    }
+    83% {
+      transform: skewY(-2deg);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lit .pitch-flag .flutter {
+    transform-box: fill-box;
+    transform-origin: 0 25%;
+    animation: flagwave 1.25s ease-out both;
+  }
+}
+.ground-board .digits {
+  transition:
+    fill 0.58s ease,
+    filter 0.55s ease;
+}
+.lit .ground-board .digits {
+  filter: drop-shadow(0 0 3px #ffad486b);
+}
+.top-match {
+  display: none;
+  align-items: center;
+  gap: 0.6em;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 690;
+  line-height: 1.25;
+  position: relative;
+}
+.top-match .marker {
+  color: #bc441f;
+}
+.lit .top-match .marker {
+  color: #ffb458;
+}
+.top-match::after {
+  content: "";
+  position: absolute;
+  inset: -0.7em 0;
+}
+.top-match:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+
+.scene-link {
+  display: block;
+  position: absolute;
+  z-index: 3;
+  cursor: pointer;
+  left: 65.625%;
+  top: 56.25%;
+  width: 13.75%;
+  height: 11.667%;
+}
+.scene-link:focus-visible {
+  outline-color: #fffde0;
+  outline-width: 2px;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px var(--ink);
+}
+.scene-link:is(:hover, :focus-visible) ~ .view .digits {
+  filter: brightness(1.18) drop-shadow(0 0 2px #ffc26550);
+}
+@media (prefers-reduced-motion: reduce) {
+  .digits {
+    transition: none !important;
+  }
+}
+.lettering {
+  position: absolute;
+  left: var(--gutter);
+  top: 15%;
+  width: 42%;
+  z-index: 2;
+  color: var(--ink);
+  transition: color 0.55s;
+}
+.lettering h1 {
+  font-variation-settings: "wdth" 102;
+  letter-spacing: -0.046em;
+  line-height: 1.015;
+  font-size: 5.58vw;
+  font-weight: 735;
+}
+.lettering h1.custom {
+  max-width: 11em;
+  font-size: 4.5vw;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.heroLinks {
+  display: flex;
+  align-items: center;
+  gap: clamp(22px, 2.4vw, 49px);
+  margin-top: 2.5vw;
+}
+.heroLinks .arr,
+.lettering .primary {
+  flex: none;
+}
+.lettering .primary {
+  font-size: clamp(15px, 1.22vw, 22px);
+  padding: clamp(12px, 1.12vw, 20px) clamp(17px, 1.55vw, 27px);
+  box-shadow: 0 0 0 1px #fff9e679;
+}
+.hero-join {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  text-decoration: none;
+  min-height: 46px;
+  font-size: clamp(15px, 1.2vw, 22px);
+  font-weight: 665;
+  white-space: nowrap;
+}
+/* I kveldslys kan snøen i fjellsida hamne rett bak lenka. */
+@media (min-width: 760px) {
+  .hero-join::before {
+    content: "";
+    position: absolute;
+    inset: -180% -135%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse closest-side, #071a387d 17%, transparent);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .lit .hero-join::before {
+    opacity: 1;
+  }
+}
+.hero-join:hover {
+  text-decoration: underline;
+}
+.sky-switch {
+  position: absolute;
+  top: 2.6%;
+  right: var(--gutter);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 610;
+  letter-spacing: 0.005em;
+}
+.sky-switch:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sky-switch .switch {
+  border-color: currentColor;
+}
+.caption-short {
+  display: none;
+}
+.sky-switch .caption {
+  min-width: 7.64em;
+  text-align: left;
+}
+.lit .sky-switch {
+  color: var(--paper);
+}
+@media (min-width: 1800px) {
+  .lettering .primary {
+    padding: 1.25vw 1.8vw;
+    font-size: 1.17vw;
+  }
+}
+@media (max-width: 1089px) {
+  .ground-board,
+  .scene-link {
+    display: none;
+  }
+  .top-match {
+    display: flex;
+    width: fit-content;
+    min-height: 20px;
+    margin-bottom: 1.55vw;
+    font-size: clamp(14px, 1.6vw, 18px);
+  }
+}
+@media (min-width: 760px) and (max-width: 1089px) {
+  .has-game .lettering {
+    top: 10%;
+  }
+}
+@media (max-width: 1060px) {
+  .sky-switch {
+    top: 1%;
+    right: 4%;
+  }
+}
+@media (max-width: 1000px) {
+  .poster {
+    aspect-ratio: 1600/792;
+  }
+}
+@media (min-width: 760px) and (max-width: 900px) {
+  .lettering {
+    left: 7.2%;
+  }
+}
+@media (max-width: 759px) {
+  .poster {
+    aspect-ratio: auto;
+    height: calc(107vw + 116px);
+  }
+  .view {
+    width: 191.2%;
+    height: 80vw;
+    left: auto;
+    right: -10.65%;
+  }
+  .clouds {
+    transform: translateY(38px);
+  }
+  .gulls {
+    transform: translateY(37px);
+  }
+  .lettering {
+    width: 89%;
+    left: var(--gutter);
+    top: 6.7vw;
+  }
+  .lettering h1 {
+    font-size: 12.1vw;
+  }
+  .lettering h1.custom {
+    font-size: 9vw;
+  }
+  /* Hald overskrifta under lysbrytaren også når det ikkje er kamp. */
+  .lettering h1:first-child {
+    margin-top: 32px;
+  }
+  .top-match {
+    max-width: calc(100% - 107px);
+    margin-bottom: 4vw;
+    flex-wrap: wrap;
+    gap: 1px 0.43em;
+    font-size: clamp(13.5px, 3.45vw, 16px);
+    line-height: 1.3;
+  }
+  .top-match span:not(.sr) {
+    white-space: nowrap;
+  }
+  .top-match::after {
+    inset: -11px 0 -11px -2px;
+  }
+  .heroLinks {
+    gap: 21px;
+    margin-top: 5.5vw;
+  }
+  .lettering .primary {
+    gap: 13px;
+    padding: 12px 15px;
+    margin: 0;
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .hero-join {
+    font-size: 15px;
+    font-weight: 700;
+    gap: 5px;
+    min-height: 44px;
+  }
+  .lettering .primary .arr {
+    width: 18px;
+    height: 18px;
+  }
+  .sky-switch {
+    font-size: 13px;
+    gap: 7px;
+    top: calc(6.7vw - 12px);
+    right: var(--gutter);
+  }
+  .sky-switch .caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .sky-switch .caption-short {
+    display: inline;
+  }
+  .switch {
+    width: 33px;
+    padding: 2px;
+  }
+  .switch:after {
+    width: 13px;
+    height: 13px;
+  }
+  .lit .switch:after {
+    transform: translateX(14px);
+  }
+}
+@media (min-width: 540px) and (max-width: 759px) {
+  .lettering {
+    top: 5.7vw;
+  }
+  .lettering h1 {
+    font-size: 9.5vw;
+  }
+  .poster {
+    height: calc(89vw + 109px);
+  }
+  .heroLinks {
+    margin-top: 4vw;
+  }
+  .view {
+    width: 154%;
+    height: 63vw;
+    right: -6.2%;
+  }
+  .sky-switch {
+    top: calc(5.7vw - 12px);
+  }
+  .hero-join,
+  .lettering .primary {
+    font-size: 16px;
+  }
+}
+@media (max-width: 364px) {
+  .lettering .primary {
+    font-size: 14px;
+    padding-inline: 10px;
+    gap: 8px;
+  }
+  .hero-join {
+    font-size: 14px;
+  }
+  .heroLinks {
+    gap: 14px;
+  }
+  .sky-switch {
+    font-size: 12px;
+  }
+}
+@media (max-width: 384px) {
+  .top-match {
+    display: grid;
+    max-width: calc(100% - 97px);
+    font-size: 13px;
+  }
+  .top-match .marker {
+    display: none;
+  }
+  .has-game .sky-switch {
+    top: calc(6.7vw - 6px);
+  }
+}
+@media (max-width: 341px) {
+  .top-match {
+    font-size: 12.35px;
+  }
+}
+@media (forced-colors: active) {
+  .lettering h1 {
+    background: Canvas;
+    color: CanvasText;
+  }
+  .view {
+    forced-color-adjust: none;
+  }
+}

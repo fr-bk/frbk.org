@@ -1,9 +1,9 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { PortableText } from "astro-portabletext";
-import { loadQuery, urlFor } from "../../lib/sanity.js";
+import NewsArticle from "../../components/NewsArticle.astro";
+import { cleanStega, loadQuery, urlFor } from "../../lib/sanity.js";
 import { nyhetBySlugQuery } from "../../lib/queries.js";
-import CtaBlock from "../../components/CtaBlock.astro";
+import "../../styles/pages.css";
 
 const { slug } = Astro.params;
 const nyhet = await loadQuery(nyhetBySlugQuery, { slug });
@@ -12,64 +12,47 @@ if (!nyhet) {
   Astro.response.status = 404;
 }
 
-const heroImage = nyhet?.heroImageRef
-  ? urlFor(nyhet.heroImageRef).width(1600).url()
-  : "/img/hero-fotballbane.jpg";
-
-const heroPosition = nyhet?.heroPosition ?? "center";
 const pageDescription = nyhet?.metaDescription || nyhet?.summary || null;
-const ogImage = nyhet?.ogImageRef
+const ogImage = nyhet?.ogImageRef?.asset
   ? urlFor(nyhet.ogImageRef).width(1200).height(630).url()
-  : nyhet?.heroImageRef
-  ? urlFor(nyhet.heroImageRef).width(1200).height(630).url()
-  : null;
+  : nyhet?.heroImageRef?.asset
+    ? urlFor(nyhet.heroImageRef).width(1200).height(630).url()
+    : null;
 
-const articleJsonLd = nyhet ? {
-  "@context": "https://schema.org",
-  "@type": "NewsArticle",
-  "headline": nyhet.title,
-  "datePublished": nyhet.publishedAt,
-  "url": Astro.url.href,
-  "image": ogImage ?? new URL("/img/hero-fotballbane.jpg", Astro.site ?? "https://frbk.org").href,
-  "author": { "@type": "Organization", "name": "Fiksdal/Rekdal Ballklubb", "url": "https://frbk.org" },
-  "publisher": { "@type": "Organization", "name": "Fiksdal/Rekdal Ballklubb", "url": "https://frbk.org" }
-} : null;
+const articleJsonLd = nyhet
+  ? {
+      "@context": "https://schema.org",
+      "@type": "NewsArticle",
+      headline: cleanStega(nyhet.title),
+      datePublished: nyhet.publishedAt,
+      url: new URL(Astro.url.pathname, Astro.site).href,
+      image: ogImage ?? new URL("/img/hero-fotballbane.jpg", Astro.site ?? "https://frbk.org").href,
+      author: {
+        "@type": "Organization",
+        name: "Fiksdal/Rekdal Ballklubb",
+        url: "https://frbk.org",
+      },
+      publisher: {
+        "@type": "Organization",
+        name: "Fiksdal/Rekdal Ballklubb",
+        url: "https://frbk.org",
+      },
+    }
+  : null;
 ---
 
 <BaseLayout
   title={nyhet?.title ?? "Nyheita finst ikkje"}
-  heroImage={heroImage}
-  heroPosition={heroPosition}
   description={pageDescription}
   ogImage={ogImage}
   jsonLd={articleJsonLd}
 >
   {nyhet ? (
-    <article class="prose">
-      <header class="article-header article-header--feature">
-        <div class="page-header__meta">Klubbnytt</div>
-        <time class="article-date" datetime={nyhet.publishedAt}>
-          {new Date(nyhet.publishedAt).toLocaleDateString("nb-NO", {
-            day: "2-digit",
-            month: "long",
-            year: "numeric",
-            timeZone: "Europe/Oslo",
-          })}
-        </time>
-        <h1 class="article-title">{nyhet.title}</h1>
-        {nyhet.summary && <p class="article-lead">{nyhet.summary}</p>}
-      </header>
-      {nyhet.body && (
-        <div class="prose__body prose__body--surface">
-          <PortableText value={nyhet.body} components={{ type: { cta: CtaBlock } }} />
-        </div>
-      )}
-    </article>
+    <NewsArticle nyhet={nyhet} />
   ) : (
     <article class="prose">
       <h1>Nyheita finst ikkje</h1>
-      <p>Vi fann ikkje nyheita du prøvde å opne.</p>
+      <a href="/nyheter/">← Alle nyheiter</a>
     </article>
   )}
-  <a href="/nyheter/" class="back-link">← Alle nyheiter</a>
 </BaseLayout>

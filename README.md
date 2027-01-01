@@ -1,78 +1,22 @@
-# frbk.org
+# Fiksdal/Rekdal ballklubb
 
-Nettside for Fiksdal/Rekdal ballklubb — stifta 1979, Møre og Romsdal.
+[frbk.org](https://frbk.org) er bygd med Astro og Sanity. Når sola går ned i Fiksdal, tenner vi flaumlysa på framsida.
 
-## Stack
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/images/framside-kveld.webp">
+  <img src=".github/images/framside-dag.webp" width="1440" alt="Fotballbana ved fjorden i Fiksdal og invitasjonen «Blir du med på trening?»">
+</picture>
 
-| Lag | Teknologi |
-|-----|-----------|
-| Frontend | Astro 7 (SSR), Node 24 |
-| CMS | Sanity v7 — prosjekt `330w38cx`, dataset `production` |
-| Hosting | Vercel (Hobby) — `main` → frbk.org |
-| CSS | Pico CSS v2 (CDN) + `public/css/custom.css` |
-| Chat | Claude API (`claude-haiku-4-5-20251001`) — assistent heiter Ray |
-| Kampar | Henta dagleg frå fotball.no via GitHub Actions → `data/kamper.json` |
+## Køyr lokalt
 
-## Kom i gang
+Bruk Node.js 24. Publisering frå lokalt Studio endrar òg frbk.org.
 
-```bash
-npm install
+```sh
+cp -n .env.example .env
+npm ci
 npm run dev
 ```
 
-Studio køyrer på `http://localhost:4321/studio`.
-
-## Miljøvariabler
-
-Legg desse i `.env` lokalt (eller i Vercel-dashboardet for produksjon):
-
-```
-PUBLIC_SANITY_PROJECT_ID=330w38cx
-PUBLIC_SANITY_DATASET=production
-ANTHROPIC_API_KEY=...
-
-# Valfritt — for Sanity draft preview
-PUBLIC_SANITY_VISUAL_EDITING_ENABLED=true
-SANITY_API_READ_TOKEN=...
-```
-
-## Deploy
-
-Push til `dev` → preview-URL på Vercel.
-Merge til `main` → frbk.org.
-
-```bash
-git add .
-git commit -m "Beskriv endring"
-git push
-```
-
-## Arkitektur
-
-```
-src/pages/
-  index.astro          # Framsida
-  [slug].astro         # Generiske Sanity-sider (om, kontakt, fair play …)
-  nyheter/[slug].astro # Nyheiter
-  personvern.astro     # Personvernserklæring (statisk)
-  api/chat.js          # Chat-endepunkt (SSR, streama SSE)
-
-public/
-  js/chat.js           # Chat-widget
-  js/theme.js          # Tema- og menylogikk
-  css/custom.css       # All tilpassa styling
-
-data/kamper.json       # Kampdata frå fotball.no (autogenerert)
-schemas/               # Sanity-dokumenttypar
-```
-
-## Kjent kunnskap
-
-- Sanity-dokument-ID-ar må ikkje bruke punktum (`.`) — gir feil på public read
-- Hard refresh løyser mange rare oppførslar etter JS/CSS-endringar
-- `[slug].astro` er SSR — statiske sider treng `export const prerender = true`
-
 ## Lisens
 
-Kode: MIT.
-Innhald og media: © Fiksdal/Rekdal ballklubb.
+[MIT-lisensen](LICENSE) gjeld koden. Tekst, bilete og klubbmerke er ikkje omfatta. [Archivo](public/fonts/Archivo-OFL.txt), [Anton](public/fonts/Anton-OFL.txt) og [SunCalc](public/licenses/suncalc.txt) har eigne lisensar.

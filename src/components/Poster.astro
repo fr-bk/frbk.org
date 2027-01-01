@@ -1,0 +1,110 @@
+---
+import landscape from "../assets/landskap.svg?raw";
+import pitch from "../assets/bane.svg?raw";
+import Arrow from "./Arrow.astro";
+import Scoreboard from "./Scoreboard.astro";
+import { floodlights } from "../lib/floodlights.js";
+import "../styles/poster.css";
+
+const { match, invitation, joinUrl, hasTeams } = Astro.props;
+const { lit } = floodlights();
+const matchLabel =
+  match &&
+  [
+    match.tag + ", " + match.title,
+    match.date + " klokka " + match.time,
+    match.venue,
+    match.place,
+    "Sjå kampane",
+  ]
+    .filter(Boolean)
+    .join(". ");
+---
+
+<div class:list={["poster", { "has-game": match, lit }]}>
+  <div class="lettering">
+    {match && (
+      <a class="top-match" href="#kampar">
+        <span>{match.mobile}</span>
+        <span class="marker" aria-hidden="true">
+          ·
+        </span>
+        <span>
+          {match.shortDate} kl. {match.time.replace(/:00$/, "")}
+        </span>
+        <span class="sr">
+          . {match.fullTitle}. {match.place}. Sjå kampane.
+        </span>
+      </a>
+    )}
+    <h1 class:list={{ custom: invitation }}>
+      {invitation || (
+        <>
+          Blir du med
+          <br /> på trening?
+        </>
+      )}
+    </h1>
+    <div class="heroLinks">
+      <a class="primary" href={hasTeams ? "#lag" : "/kontakt/"}>
+        {hasTeams ? "Finn laget ditt" : "Kontakt klubben"} <Arrow />
+      </a>
+      <a href={joinUrl} class="out hero-join">
+        Meld deg inn <Arrow />
+      </a>
+    </div>
+  </div>
+  {match && <a class="scene-link" href="#kampar" aria-label={matchLabel}></a>}
+  <!-- Dei to lokale SVG-laga plasserer tavla bak gjerdet på bana. -->
+  <svg
+    viewBox="0 0 1600 720"
+    aria-hidden="true"
+    focusable="false"
+    class="view"
+    preserveAspectRatio="none"
+  >
+    <Fragment set:html={landscape} />
+    {match && <Scoreboard match={match} />}
+    <Fragment set:html={pitch} />
+  </svg>
+  <div class="noise"></div>
+  <button type="button" class="sky-switch" hidden>
+    <span class="switch" aria-hidden="true"></span>
+    <span class="caption"></span>
+    <span class="caption-short" aria-hidden="true">
+      Flaumlys
+    </span>
+  </button>
+</div>
+
+<script>
+  import { floodlights } from "../lib/floodlights.js";
+
+  const poster = document.querySelector(".poster")!;
+  const light = poster.querySelector<HTMLButtonElement>(".sky-switch")!;
+  const caption = light.querySelector(".caption")!;
+  let timer: number;
+
+  function setLights(lit: boolean) {
+    poster.classList.toggle("lit", lit);
+    caption.textContent = lit ? "Sløkk flaumlysa" : "Tenn flaumlysa";
+  }
+
+  function followSun() {
+    clearTimeout(timer);
+    if (document.hidden) return;
+    const { lit, next } = floodlights();
+    setLights(lit);
+    timer = window.setTimeout(followSun, Math.max(1, next - Date.now()));
+  }
+
+  followSun();
+  document.addEventListener("visibilitychange", followSun);
+  light.hidden = false;
+  light.addEventListener("click", () => {
+    // Eit manuelt val gjeld til sida blir lasta på nytt.
+    clearTimeout(timer);
+    document.removeEventListener("visibilitychange", followSun);
+    setLights(!poster.classList.contains("lit"));
+  });
+</script>

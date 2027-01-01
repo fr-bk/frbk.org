@@ -1,0 +1,106 @@
+---
+import Arrow from "./Arrow.astro";
+import {
+  calendarHint,
+  calendarUrl,
+  fixturesUrl,
+  googleCalendar,
+  subscription,
+  type schedule,
+} from "../lib/matches.js";
+import "../styles/fixtures.css";
+
+interface Props {
+  matches: ReturnType<typeof schedule>["upcoming"];
+}
+
+const { matches } = Astro.props;
+const empty = matches.length === 0;
+---
+
+<section id="kampar" class="fixtures shell band" aria-labelledby="head-fixtures" tabindex="-1">
+  <div class="shead">
+    <h2 id="head-fixtures">Kampar</h2>
+    <a class="out txtlink" href={fixturesUrl}>
+      Alle på fotball.no <Arrow />
+    </a>
+  </div>
+  {!empty && (
+    <ol class="match-rows">
+      {matches.slice(0, 4).map((match) => (
+        <li class:list={["fixture", { "away-game": !match.atHome }]}>
+          <time datetime={match.start}>
+            <b>{match.date}</b>
+            <span>{match.weekday}</span>
+          </time>
+          <b class="kickoff">{match.time}</b>
+          <span class="side-label">{match.venue}</span>
+          <div class="fixture-title">
+            <b title={match.fullTitle}>{match.title}</b>
+            <span>{match.tag}</span>
+          </div>
+          {match.place && <span class="ground">{match.place}</span>}
+        </li>
+      ))}
+    </ol>
+  )}
+  <div class:list={["calendar", { "calendar-empty": empty }]}>
+    {empty ? (
+      <>
+        <h3>Ingen kampar akkurat no</h3>
+        <p>{calendarHint}</p>
+      </>
+    ) : (
+      <span>Legg kampane i kalenderen:</span>
+    )}
+    <div class="calendar-links">
+      <a href={googleCalendar} aria-label="Google Kalender">
+        {empty ? "Google Kalender" : "Google"}
+      </a>
+      {!empty && <span aria-hidden="true">·</span>}
+      <a href={subscription} aria-label="Apple Kalender">
+        {empty ? "Apple Kalender" : "Apple"}
+      </a>
+      {!empty && <span aria-hidden="true">·</span>}
+      <button type="button" hidden>
+        Kopier lenke
+      </button>
+      <a class="calendar-source" href={calendarUrl}>
+        Kalenderlenke
+      </a>
+    </div>
+    <span class="sr" role="status" aria-live="polite" aria-atomic="true"></span>
+  </div>
+</section>
+
+<script>
+  const calendar = document.querySelector<HTMLElement>("#kampar .calendar")!;
+  const button = calendar.querySelector("button")!;
+  const source = calendar.querySelector<HTMLAnchorElement>(".calendar-source")!;
+  const status = calendar.querySelector<HTMLElement>('[role="status"]')!;
+  const label = button.textContent;
+  let reset: number;
+
+  // Utan JavaScript er den vanlege kalenderlenka tilgjengeleg.
+  source.hidden = true;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    window.clearTimeout(reset);
+    status.textContent = "";
+    try {
+      await navigator.clipboard.writeText(source.href);
+      button.textContent = "Kopiert ✓";
+      status.textContent = "Kalenderlenka er kopiert.";
+      reset = window.setTimeout(() => {
+        button.textContent = label;
+        status.textContent = "";
+      }, 3000);
+    } catch {
+      source.hidden = false;
+      button.hidden = true;
+      source.focus({ preventScroll: true });
+      status.classList.remove("sr");
+      status.textContent = "Hald inne eller høgreklikk på kalenderlenka for å kopiere henne.";
+    }
+  });
+</script>

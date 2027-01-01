@@ -1,0 +1,263 @@
+.fixtures {
+  padding-top: clamp(20px, 1.1vw, 28px);
+  scroll-margin-top: clamp(12px, 2.5vw, 40px);
+}
+.fixtures:focus {
+  outline: none;
+}
+.fixtures:focus-visible .shead h2 {
+  text-decoration: underline;
+  text-underline-offset: 0.1em;
+  text-decoration-color: #d54420;
+  text-decoration-thickness: 3px;
+}
+
+.calendar {
+  margin-top: 0.8em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.55em;
+  font-size: clamp(15px, 1.16vw, 19px);
+  color: var(--worn);
+}
+.calendar-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.55em;
+  color: var(--ink);
+  font-weight: 650;
+}
+.calendar-links :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+.calendar-links :is(a, button):hover {
+  text-decoration-color: var(--scarlet);
+}
+.calendar-empty {
+  display: block;
+  padding-top: clamp(24px, 2.3vw, 40px);
+  font-size: clamp(16px, 1.3vw, 21px);
+}
+.calendar-empty h3 {
+  color: var(--ink);
+  margin-bottom: 0.32em;
+}
+.calendar-empty p {
+  text-wrap: balance;
+}
+.calendar-empty .calendar-links {
+  margin-top: 1.2em;
+  gap: 0.8em;
+  font-size: clamp(15px, 1.16vw, 19px);
+}
+.calendar-empty a:not(.calendar-source) {
+  padding: 0.62em 1.1em;
+  min-height: 44px;
+  justify-content: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  text-decoration: none;
+}
+.calendar-empty a:not(.calendar-source):hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.calendar [role="status"]:not(.sr) {
+  display: block;
+  flex-basis: 100%;
+  margin-top: 0.45em;
+}
+@media (max-width: 540px) {
+  .calendar-empty .calendar-links {
+    display: grid;
+    gap: 10px;
+  }
+  .calendar-empty :is(button, .calendar-source) {
+    justify-self: start;
+  }
+}
+.match-rows {
+  padding: 0;
+  list-style: none;
+}
+.match-rows,
+.calendar-empty {
+  margin: clamp(21px, 2vw, 38px) 0 0;
+  border-top: 2px solid var(--ink);
+}
+.fixture {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) minmax(78px, 0.65fr) minmax(72px, 0.75fr) 3.2fr 2.25fr;
+  grid-template-areas: "date hour side match place";
+  gap: clamp(13px, 1.9vw, 42px);
+  align-items: center;
+  padding: clamp(18px, 1.65vw, 35px) 0;
+  border-bottom: 1px solid #abb6b5;
+  line-height: 1.28;
+  font-size: clamp(15.5px, 1.23vw, 21px);
+}
+.fixture time {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  grid-area: date;
+}
+.fixture time span,
+.side-label,
+.fixture-title span {
+  font-size: clamp(11.5px, 0.94vw, 15px);
+  font-weight: 710;
+  line-height: 1.25;
+  letter-spacing: 0.072em;
+  text-transform: uppercase;
+}
+.fixture time span {
+  color: #4b616c;
+}
+.fixture time b {
+  font-size: 1.13em;
+  letter-spacing: -0.022em;
+}
+.kickoff {
+  grid-area: hour;
+  font-weight: 825;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.42em;
+  letter-spacing: -0.026em;
+}
+.side-label {
+  display: inline-flex;
+  grid-area: side;
+  align-items: center;
+  gap: 0.67em;
+  letter-spacing: 0.055em;
+  line-height: 1.1;
+}
+.side-label:before {
+  content: "";
+  display: block;
+  flex: none;
+  width: 0.78em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #347dad;
+}
+.away-game .side-label:before {
+  background: transparent;
+  box-shadow: inset 0 0 0 0.14em #a84b32;
+}
+.fixture-title {
+  display: flex;
+  gap: 0.95em;
+  align-items: center;
+  flex-wrap: wrap;
+  grid-area: match;
+  row-gap: 5px;
+}
+.fixture-title b {
+  font-size: clamp(18px, 1.6vw, 32px);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.fixture-title > span {
+  color: #923c1e;
+  white-space: nowrap;
+}
+.ground {
+  grid-area: place;
+  justify-self: start;
+  font-size: 0.96em;
+  font-weight: 520;
+  color: #344d5e;
+  text-wrap: balance;
+}
+
+.fixture:first-child {
+  border-bottom-color: #617583;
+}
+@media (max-width: 1000px) {
+  .fixture {
+    grid-template-columns: 94px 76px 69px 1.25fr 1fr;
+    gap: 1.55vw;
+  }
+  .fixture-title {
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: 3px;
+  }
+  .fixture time b {
+    font-size: 1em;
+  }
+}
+@media (max-width: 759px) {
+  .fixtures {
+    padding-top: 9px;
+  }
+  .fixture {
+    grid-template-columns: 23% auto 1fr;
+    grid-template-rows: min-content min-content min-content;
+    grid-template-areas: "date side label" "date match match" "hour place place";
+    gap: 4px 3.5vw;
+    padding: 17px 0;
+    align-items: start;
+  }
+  .fixture time {
+    gap: 3px;
+  }
+  .fixture time b {
+    font-size: 15px;
+    line-height: 1.13;
+  }
+  .fixture-title {
+    display: contents;
+  }
+  .fixture-title b {
+    grid-area: match;
+    font-size: clamp(16.5px, 4.62vw, 22px);
+    line-height: 1.23;
+  }
+  .fixture-title > span {
+    grid-area: label;
+  }
+  .fixture time span,
+  .side-label,
+  .fixture-title span {
+    font-size: 11px;
+    line-height: 1.35;
+    letter-spacing: 0.052em;
+  }
+  .ground {
+    font-size: 14px;
+    align-self: center;
+    line-height: 1.32;
+  }
+  .kickoff {
+    font-size: 16px;
+    line-height: 1.21;
+  }
+}
+@media (max-width: 375px) {
+  .fixture {
+    column-gap: 2.8vw;
+    grid-template-columns: 24.5% auto 1fr;
+  }
+  .fixture time b {
+    font-size: 14px;
+  }
+  .side-label {
+    gap: 0.43em;
+  }
+  .fixture-title b {
+    font-size: 16.5px;
+  }
+  .ground {
+    font-size: 13.5px;
+  }
+}

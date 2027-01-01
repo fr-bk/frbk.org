@@ -70,7 +70,7 @@ function parseIcs(ics) {
       continue;
     }
     if (line === "END:VEVENT") {
-      if (cur?.start) events.push(cur);
+      if (cur?.start && !cur.cancelled) events.push(cur);
       cur = null;
       continue;
     }
@@ -82,6 +82,7 @@ function parseIcs(ics) {
     const value = rest.join(":");
     const key = rawKey.split(";")[0].toUpperCase();
 
+    if (key === "STATUS" && value.trim().toUpperCase() === "CANCELLED") cur.cancelled = true;
     if (key === "SUMMARY") cur.title = unescapeText(value);
     if (key === "DTSTART") cur.start = parseIcsDateToIso(value);
     if (key === "DTEND") cur.end = parseIcsDateToIso(value);
@@ -118,8 +119,4 @@ const upcoming = events
 fs.mkdirSync("data", { recursive: true });
 fs.writeFileSync("data/kamper.json", JSON.stringify(upcoming, null, 2) + "\n", "utf8");
 
-// Also write to public/ so it's accessible at https://frbk.org/kamper.json (used by Ray)
-fs.mkdirSync("public", { recursive: true });
-fs.writeFileSync("public/kamper.json", JSON.stringify(upcoming, null, 2) + "\n", "utf8");
-
-console.log(`Wrote ${upcoming.length} events to data/kamper.json and public/kamper.json`);
+console.log(`Wrote ${upcoming.length} events to data/kamper.json`);

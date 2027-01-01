@@ -1,0 +1,191 @@
+---
+import Body from "./Body.astro";
+import Photo from "./Photo.astro";
+import Balls from "./Balls.astro";
+
+const { title, image, lead, fairPlay = false } = Astro.props;
+const photo = image?.asset;
+---
+
+<header class:list={["intro", { "with-photo": photo, "with-lead": lead }]}>
+  <div class="noise"></div>
+  <div class="shell">
+    <div class="intro-copy">
+      <h1>
+        {fairPlay && (
+          <img
+            src="/img/NFF-Fair-Play.png"
+            width="993"
+            height="1052"
+            alt="Fair Play-merket til Norges Fotballforbund"
+            class="badge"
+          />
+        )}
+        <span>{title}</span>
+      </h1>
+      {lead && (
+        <div class="intro-lead">
+          <Body blocks={[lead]} />
+        </div>
+      )}
+    </div>
+    {photo && (
+      <figure class="snapshot">
+        <Photo
+          image={image}
+          width={1200}
+          height={765}
+          sizes="(max-width: 760px) 86vw, (max-width: 1800px) 40vw, 750px"
+          eager
+        />
+        {image.caption && (
+          <figcaption>
+            <Balls />
+            {image.caption}
+          </figcaption>
+        )}
+      </figure>
+    )}
+  </div>
+</header>
+
+<style>
+  .intro {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(169deg, #acd9f4, #d4e9ee 57%, #ffeac6);
+  }
+  .intro::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("../assets/fjord.svg") right bottom / min(59%, 1100px) auto no-repeat;
+  }
+  .shell {
+    max-width: 1750px;
+    padding-block: clamp(32px, 4vw, 82px);
+  }
+  .intro-copy {
+    max-width: 64%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  h1 {
+    display: flex;
+    align-items: center;
+    font-size: clamp(42px, 5.45vw, 99px);
+    font-weight: 765;
+    line-height: 1.04;
+    letter-spacing: -0.049em;
+    gap: 0.1em;
+  }
+  .badge {
+    height: 1.39em;
+    width: auto;
+    margin: -0.1em -0.1em -0.1em -0.25em;
+  }
+  .with-photo .shell {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    gap: 6%;
+  }
+  .with-photo .intro-copy {
+    max-width: none;
+  }
+  .with-photo::before {
+    opacity: 0.36;
+    background-size: min(64%, 1100px) auto;
+  }
+  .intro-lead {
+    font-size: clamp(21px, 1.86vw, 34px);
+    font-weight: 570;
+    max-width: 36ch;
+    margin-top: 0.9em;
+    line-height: 1.31;
+    letter-spacing: -0.023em;
+  }
+  .snapshot {
+    padding: 2.4%;
+    background: #fffef7;
+    transform: rotate(1.9deg);
+    box-shadow:
+      1px 2px 3px #1f344724,
+      4px 10px 24px #1b344129;
+  }
+  .snapshot::before {
+    content: "";
+    position: absolute;
+    top: -4%;
+    left: 35%;
+    width: 30%;
+    aspect-ratio: 4.7;
+    transform: rotate(-5.5deg);
+    background: repeating-linear-gradient(90deg, #fff4c70d 0 3px, #c9b3790b 4px 6px), #f7ecbdde;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      99% 20%,
+      100% 43%,
+      98.8% 69%,
+      100% 100%,
+      0 100%,
+      0.7% 82%,
+      0 55%,
+      1% 32%
+    );
+  }
+  .snapshot > :global(img) {
+    width: 100%;
+    display: block;
+    height: auto;
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    margin-top: 0.65em;
+    font-size: clamp(14px, 1.05vw, 19px);
+    line-height: 1.3;
+    font-weight: 640;
+    color: var(--ink);
+  }
+  figcaption :global(.balls) {
+    width: 1.62em;
+    flex: none;
+  }
+  @media (max-width: 760px) {
+    .shell,
+    .with-photo .shell {
+      display: block;
+      padding-block: 30px 45px;
+    }
+    .intro:not(.with-photo)::before {
+      background-size: min(77%, 365px) auto;
+    }
+    .intro-copy {
+      max-width: none;
+    }
+    h1 {
+      font-size: clamp(35px, 10.3vw, 62px);
+    }
+    .intro-lead {
+      font-size: clamp(19px, 5.3vw, 25px);
+      max-width: 44ch;
+      text-wrap: pretty;
+    }
+    .with-lead:not(.with-photo) .shell {
+      padding-bottom: 64px;
+    }
+    .snapshot {
+      margin: 32px auto 0;
+      width: min(95%, 465px);
+    }
+    .with-photo .shell {
+      padding-bottom: 36px;
+    }
+  }
+</style>

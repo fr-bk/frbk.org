@@ -1,0 +1,8 @@
+---
+import { cleanStega } from "../lib/sanity.js";
+import { safeHref } from "../lib/content.js";
+const href = safeHref(cleanStega(Astro.props.node.markDef?.href));
+---
+
+<!-- prettier-ignore -->
+{href ? <a href={href}><slot /></a> : <slot />}

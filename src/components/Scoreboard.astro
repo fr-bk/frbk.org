@@ -1,0 +1,31 @@
+---
+import { matrix } from "../lib/scoreboard.js";
+
+const { match } = Astro.props;
+const first = matrix(match.board);
+const second = matrix(match.shortDate.replace(/\.$/, "") + " " + match.time);
+---
+
+<g class="ground-board" transform="translate(1054 411) scale(0.81154 0.90476)">
+  <path d="M34 69L33 137.05h8l-1 -68.05Z" fill="var(--steel)" />
+  <path d="M34 75L33 137.05h2l1 -62.05Z" fill="var(--poleHi)" />
+  <path d="M218 69L217 137.05h8l-1 -68.05Z" fill="var(--steel)" />
+  <path d="M218 75L217 137.05h2l1 -62.05Z" fill="var(--poleHi)" />
+  <path d="M36 107L68 79M221 106L188 78" stroke="var(--steel)" fill="none" stroke-width="4" />
+  <path d="M36 106L68 78M222 105L190 77" stroke="var(--poleHi)" fill="none" stroke-width="1.15" />
+  <path d="M-3 0L2-2 259-3 261 83 1 82-3 80Z" fill="var(--steel)" />
+  <path d="M3 4L255 2 256 77 3 76Z" fill="var(--b-face)" />
+  <path d="M-3 0L2-2V80L-3 78Z" fill="var(--poleHi)" />
+  <path d="M-6-2L256-5 264-4 264-1-6 1Z" fill="var(--poleHi)" />
+  <path d="M-6-2L257-5" stroke="var(--pole-edge)" fill="none" stroke-width="1.65" />
+  <path d="M3 77L260 78V81H3Z" fill="var(--b-deep)" />
+  <path d="M3 3L256 1 256 8 6 9 6 76 3 76Z" fill="#071f2e" opacity=".26" />
+  <g class="digits" fill="none" stroke-width=".99" stroke-linecap="round">
+    <svg x="16" y="13" width="228" height="23.5" viewBox={first.viewBox}>
+      <path d={first.path} stroke="var(--p-cream)" />
+    </svg>
+    <svg x="16" y="45" width="228" height="21.85" viewBox={second.viewBox}>
+      <path d={second.path} stroke="var(--p-amber)" />
+    </svg>
+  </g>
+</g>

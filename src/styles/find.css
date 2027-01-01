@@ -1,0 +1,503 @@
+.poster.finding {
+  aspect-ratio: auto;
+  height: auto;
+  min-height: 45vw;
+  padding: 4.35vw 0 3vw;
+  display: flow-root;
+}
+.poster.finding .lettering {
+  visibility: hidden;
+}
+#find {
+  --pad: clamp(21px, 2.4vw, 42px);
+  --muted: #4b606a;
+  --rule: #bcc6c4;
+  position: relative;
+  z-index: 4;
+  background: var(--paper);
+  border-radius: 3px;
+  margin-left: var(--gutter);
+  color: var(--ink);
+  box-shadow:
+    0 2px 3px #16364e22,
+    0 11px 32px #12355521;
+  width: clamp(422px, 36.8vw, 644px);
+  padding: 0 var(--pad);
+  font-size: clamp(16px, 1.24vw, 21px);
+  line-height: 1.43;
+  overflow-wrap: anywhere;
+}
+#find .searchbar {
+  display: flex;
+  align-items: center;
+  gap: 0.66em;
+  min-height: 4.9em;
+  border-bottom: 2px solid #abb7b6;
+  color: var(--ink);
+}
+#ask {
+  min-width: 0;
+  flex: 1;
+  padding: 0.35em 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.2;
+  font-size: 1.44em;
+  letter-spacing: -0.035em;
+  font-weight: 680;
+  outline: none;
+  caret-color: #bb371d;
+  border-radius: 0;
+}
+#ask::placeholder {
+  color: #1b3a52;
+  opacity: 1;
+}
+#find .searchbar:has(#ask:focus) {
+  border-bottom-color: var(--ink);
+}
+#close-search,
+#clear-search {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+#close-search {
+  margin-right: -11px;
+}
+#clear-search {
+  font-size: 0.85em;
+  font-weight: 610;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#find :is(button, a):focus-visible {
+  outline-offset: 2px;
+}
+#find .rowmenu {
+  padding: 0.4em 0 0.85em;
+}
+#find .qline {
+  width: 100%;
+  text-align: left;
+  min-height: 3.67em;
+  padding: 0.67em 0;
+  display: flex;
+  align-items: center;
+  gap: 0.85em;
+  font-size: 1.04em;
+  font-weight: 590;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+  text-decoration: none;
+}
+#find .qline + .qline {
+  border-top: 1px solid var(--rule);
+}
+#find .tiny {
+  width: 1.62em;
+  height: 1.62em;
+  align-self: center;
+  flex: none;
+}
+#find .arr {
+  height: 1.15em;
+  width: 1.15em;
+  flex: none;
+  margin-left: auto;
+}
+#find a:not(.action) {
+  color: var(--ink);
+}
+#find .minor,
+#find .email {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  font-weight: 635;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  line-height: 1.27;
+  text-align: left;
+}
+#find .minor {
+  font-size: 0.91em;
+}
+#find .back {
+  font-size: 0.86em;
+  font-weight: 650;
+  display: inline-flex;
+  text-decoration: none;
+  gap: 0.4em;
+  align-items: center;
+  min-height: 44px;
+  padding-right: 0.56em;
+  line-height: 1.2;
+}
+#find .back .arr {
+  transform: rotate(180deg);
+  width: 1.2em;
+  height: 1.2em;
+}
+#find .tag {
+  color: #a13621;
+  font-size: 0.73em;
+  font-weight: 740;
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
+  line-height: 1.36;
+  margin: 0 0 0.65em;
+}
+#find .result {
+  display: flow-root;
+  padding: 1.26em 0 1.38em;
+}
+#find .back + .result {
+  padding-top: 0.36em;
+}
+#find .res-title {
+  font-size: 1.8em;
+  line-height: 1.13;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+#find h2:focus {
+  outline: none;
+}
+#find .body-text {
+  font-size: 1em;
+  line-height: 1.45;
+  text-wrap: pretty;
+  margin: 0.72em 0 0;
+}
+#find .detail {
+  line-height: 1.44;
+  margin: 0.62em 0 0;
+  font-size: 0.935em;
+  color: #334e60;
+  text-wrap: pretty;
+}
+#find .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.32em 1.3em;
+  margin-top: 1.12em;
+  clear: both;
+}
+#find .action {
+  text-decoration: none;
+  line-height: 1.25;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 670;
+  font-size: 0.95em;
+  letter-spacing: -0.008em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85em;
+  padding: 0.83em 1em;
+  text-align: left;
+  min-height: 46px;
+  border-radius: 2px;
+  max-width: 100%;
+}
+#find .action .arr {
+  margin-left: 0.02em;
+}
+#find .alt {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.48em;
+  margin-top: 0.63em;
+}
+#find .kit {
+  display: block;
+  flex: none;
+  width: 27%;
+  height: auto;
+  float: right;
+  margin: -0.63em -0.15em 0.5em 0.9em;
+  transform: rotate(4deg);
+  filter: drop-shadow(1px 3px 1px #0c2c4524);
+}
+#find .qline .kit {
+  float: none;
+  width: 2.38em;
+  margin: -0.27em 0;
+  filter: none;
+  transform: none;
+}
+#find .room {
+  display: block;
+  float: right;
+  width: 31%;
+  height: auto;
+  transform: rotate(2deg);
+  border: 5px solid white;
+  margin: 0 -0.1em 1em 0.85em;
+  box-shadow: 0 3px 9px #14304728;
+}
+#find .mailtext {
+  font-size: 0.98em;
+  line-height: 1.45;
+  margin: 1em 0;
+  padding: 0.9em 1em;
+  background: #fffef8;
+  white-space: pre-line;
+  border-left: 3px solid var(--powder);
+  user-select: text;
+}
+#find .mailwhere {
+  display: block;
+  font-weight: 625;
+  font-size: 0.94em;
+  margin-top: 0.8em;
+}
+#find .call {
+  font-weight: 735;
+  font-size: 1.48em;
+  display: block;
+  letter-spacing: -0.028em;
+  margin: 0.36em 0 0;
+  text-decoration-thickness: 1.5px;
+  width: fit-content;
+}
+#find .select-date {
+  font-size: 0.935em;
+  display: flex;
+  align-items: center;
+  gap: 0.5em 0.87em;
+  flex-wrap: wrap;
+  margin: 0.86em 0 0;
+}
+#find .select-date input {
+  padding: 6px 8px;
+  min-width: 0;
+  max-width: 100%;
+  background: #fffef9;
+  color: var(--ink);
+  border: 1px solid #6e8182;
+  border-radius: 2px;
+  font: inherit;
+  font-size: max(16px, 1em);
+  min-height: 41px;
+}
+#find .post-list {
+  display: grid;
+  gap: 0.32em;
+  padding-left: 1.2em;
+  margin: 1em 0 0;
+}
+#find .links {
+  display: grid;
+  gap: 0.65em;
+  margin: 0.8em 0 0.2em;
+}
+#find .links a {
+  padding: 0.1em 0;
+  font-weight: 610;
+  text-wrap: pretty;
+}
+#find .links small {
+  display: block;
+  font-weight: 480;
+  color: var(--muted);
+  margin-top: 4px;
+}
+#find .action[aria-disabled],
+#find button:disabled {
+  opacity: 0.62;
+  cursor: default;
+}
+#find:focus {
+  outline: 0;
+}
+#find-drawer {
+  padding: 0;
+  border: none;
+  position: fixed;
+  inset: 0 0 auto;
+  top: max(18px, min(14dvh, 126px));
+  margin: 0 auto;
+  width: min(92vw, 575px);
+  max-width: none;
+  max-height: calc(100dvh - max(18px, min(14dvh, 126px)) - 20px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 4px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 14px 60px #07182858;
+}
+#find-drawer::backdrop {
+  background: #051e35a3;
+}
+#find-drawer #find {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  box-shadow: none;
+  --pad: clamp(20px, 2.5vw, 32px);
+  font-size: clamp(16px, 1.24vw, 18px);
+}
+html:has(#find-drawer[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+@media (hover: hover) {
+  #find :is(a, button):not(.action):hover {
+    color: #9c301b;
+  }
+  #find .qline:hover .arr {
+    translate: 3px 0;
+  }
+  #find .action:hover {
+    background: #174b72;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes present {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes pull-shirt {
+    from {
+      transform: translateY(-6px) rotate(-7deg);
+    }
+    63% {
+      transform: rotate(8deg);
+    }
+  }
+  #find:not([hidden]) {
+    animation: present 0.18s ease-out;
+  }
+  #find .result .kit {
+    transform-origin: 50% 20%;
+    animation: pull-shirt 0.42s ease-out;
+  }
+  #find .qline .arr {
+    transition: translate 0.15s;
+  }
+}
+@media (min-width: 760px) and (max-width: 1000px) {
+  .poster.finding {
+    min-height: 49.5vw;
+  }
+}
+@media (min-width: 760px) and (max-width: 930px) {
+  .poster.finding {
+    padding-block: 2.5vw;
+  }
+  #find {
+    margin-left: 5.5vw;
+    width: min(435px, 54vw);
+  }
+  #find .searchbar {
+    min-height: 4.7em;
+  }
+  #find .qline {
+    min-height: 3.45em;
+  }
+}
+@media (max-width: 759px) {
+  .poster.finding {
+    height: auto;
+    min-height: calc(107vw + 116px);
+    padding: max(16px, 4.7vw) 0 clamp(79px, 24.5vw, 186px);
+  }
+  .poster.finding .sky-switch {
+    display: none;
+  }
+  #find-drawer {
+    top: 14px;
+    max-height: calc(100dvh - 28px);
+  }
+  #find {
+    margin: 0 var(--gutter);
+    width: auto;
+    max-width: 530px;
+    --pad: clamp(16px, 5.6vw, 25px);
+    font-size: clamp(16px, 3.8vw, 18px);
+  }
+  #find .searchbar {
+    min-height: 3.86em;
+    gap: 0.54em;
+  }
+  #ask {
+    font-size: 1.27em;
+  }
+  #find .qline {
+    min-height: 3.32em;
+    font-size: 1em;
+    padding: 0.62em 0;
+  }
+  #find .res-title {
+    font-size: 1.66em;
+  }
+  #find .result {
+    padding-bottom: 1.16em;
+  }
+  #find .kit {
+    width: 26%;
+    margin-left: 0.6em;
+  }
+  #find .actions {
+    gap: 0.28em 1em;
+  }
+  #find .action {
+    font-size: 0.93em;
+  }
+  #find .minor {
+    font-size: 0.89em;
+  }
+}
+@media (max-width: 360px) {
+  #find,
+  #find-drawer #find {
+    --pad: 15px;
+  }
+  #ask {
+    font-size: 1.14em;
+  }
+  #find .qline {
+    gap: 0.6em;
+    font-size: 0.965em;
+  }
+  #find .searchbar {
+    gap: 0.36em;
+  }
+  #find .res-title {
+    font-size: 1.5em;
+  }
+  #find .actions {
+    gap: 0.25em 0.66em;
+  }
+  #find .minor {
+    font-size: 0.875em;
+  }
+  #find .action {
+    padding: 0.72em 0.85em;
+    gap: 0.55em;
+  }
+  #find .qline .tiny {
+    width: 1.46em;
+  }
+}
+@media (forced-colors: active) {
+  #find .searchbar:has(#ask:focus) {
+    outline: 2px solid Highlight;
+  }
+  #find,
+  #find .action,
+  #ask {
+    border: 1px solid ButtonText;
+  }
+}

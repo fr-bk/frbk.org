@@ -1,137 +1,69 @@
+import { ALL_FIELDS_GROUP } from "sanity";
+import { sharingOptions } from "./editorial.js";
+import { clubDescription } from "../src/lib/content.js";
+
 export default {
   name: "hjemmeside",
   title: "Framside",
   type: "document",
-  __experimental_actions: ["update", "publish"],
   groups: [
-    { name: "hero", title: "Toppfelt", default: true },
-    { name: "sections", title: "Seksjonar" },
+    { ...ALL_FIELDS_GROUP, hidden: true },
+    { name: "hero", title: "Innhald", default: true },
     { name: "sponsors", title: "Sponsorar" },
-    { name: "social", title: "Sosiale medium" },
-    { name: "seo", title: "SEO / Deling" },
+    { name: "seo", title: "Deling" },
   ],
   fields: [
     {
+      name: "invitation",
+      title: "Invitasjon på framsida",
+      type: "string",
+      group: "hero",
+      placeholder: "Blir du med på trening?",
+      description:
+        "Lat feltet stå tomt for å bruke «Blir du med på trening?». Laga, kampane og nyheitene kjem automatisk.",
+      validation: (Rule) =>
+        Rule.max(32).error("Bruk høgst 32 teikn så overskrifta får plass på mobilen."),
+    },
+    {
+      name: "membershipUrl",
+      title: "Meld deg inn",
+      type: "url",
+      group: "hero",
+      description: "Lat stå tomt for å bruke klubben si lenke til Min idrett.",
+    },
+    // Behald verdiane frå den gamle framsida utan å vise utgåtte felt i Studio.
+    ...["heroTitle", "heroLead", "heroPosition", "newsSectionTitle", "matchesSectionTitle"].map(
+      (name) => ({ name, type: "string", hidden: true }),
+    ),
+    {
       name: "heroImage",
-      title: "Bilete (topp)",
       type: "image",
-      description: "Stort bakgrunnsbilete øvst på framsida.",
-      group: "hero",
+      hidden: true,
       options: { hotspot: true },
-      fields: [
-        {
-          name: "alt",
-          title: "Alt-tekst",
-          type: "string",
-          description: "Beskriv kva som er på biletet. Viktig for skjermlesarar og Google.",
-          validation: (Rule) =>
-            Rule.required().warning("Alt-tekst manglar – dette er viktig for tilgjengelegheit og SEO"),
-        },
-      ],
-    },
-    {
-      name: "heroPosition",
-      title: "Bileteposisjon",
-      type: "string",
-      group: "hero",
-      options: {
-        list: [
-          { title: "Midtstilt", value: "center" },
-          { title: "Øvst", value: "top" },
-          { title: "Nedst", value: "bottom" },
-        ],
-        layout: "radio",
-        direction: "horizontal",
-      },
-      initialValue: "center",
-    },
-    {
-      name: "heroTitle",
-      title: "Tittel (over biletet)",
-      type: "string",
-      description: "Hovudoverskrifta på framsida.",
-      group: "hero",
-      initialValue: "Fiksdal/Rekdal ballklubb",
-    },
-    {
-      name: "heroLead",
-      title: "Ingress (under tittel)",
-      type: "string",
-      description: "Kort tekst under hovudoverskrifta.",
-      group: "hero",
-      initialValue: "Ein inkluderande fotballklubb for barn, unge og vaksne.",
+      fields: [{ name: "alt", type: "string" }],
     },
     {
       name: "heroActions",
-      title: "Knappar i toppfeltet",
       type: "array",
-      description: "Lenkene som visast under overskrifta på framsida.",
-      group: "hero",
+      hidden: true,
       of: [
         {
           type: "object",
-          fields: [
-            { name: "label", title: "Tekst", type: "string", validation: (Rule) => Rule.required() },
-            { name: "href", title: "Lenke", type: "string", validation: (Rule) => Rule.required() },
-            {
-              name: "variant",
-              title: "Stil",
-              type: "string",
-              options: {
-                list: [
-                  { title: "Primær", value: "primary" },
-                  { title: "Sekundær", value: "secondary" },
-                ],
-                layout: "radio",
-                direction: "horizontal",
-              },
-              initialValue: "primary",
-            },
-          ],
-          preview: {
-            select: { title: "label", subtitle: "href" },
-          },
+          fields: ["label", "href", "variant"].map((name) => ({ name, type: "string" })),
         },
       ],
-    },
-    {
-      name: "newsSectionTitle",
-      title: "Tittel for nyheitsseksjon",
-      type: "string",
-      group: "sections",
-      initialValue: "Siste nyheter",
-    },
-    {
-      name: "matchesSectionTitle",
-      title: "Tittel for kampseksjon",
-      type: "string",
-      group: "sections",
-      initialValue: "Kamper",
     },
     {
       name: "badges",
-      title: "Merkelappar under hovudinnhald",
       type: "array",
-      description: "Små informasjonsboksar under hovudinnhaldet på framsida.",
-      group: "sections",
-      of: [
-        {
-          type: "object",
-          fields: [
-            { name: "title", title: "Tittel", type: "string", validation: (Rule) => Rule.required() },
-            { name: "text", title: "Tekst", type: "string", validation: (Rule) => Rule.required() },
-          ],
-          preview: {
-            select: { title: "title", subtitle: "text" },
-          },
-        },
-      ],
+      hidden: true,
+      of: [{ type: "object", fields: ["title", "text"].map((name) => ({ name, type: "string" })) }],
     },
     {
       name: "sponsors",
       title: "Sponsorar",
       type: "array",
-      description: "Logoar og lenker som visast i sponsorseksjonen.",
+      description: "Logoane og lenkene kjem nedst på framsida.",
       group: "sponsors",
       of: [
         {
@@ -141,7 +73,7 @@ export default {
               name: "name",
               title: "Namn",
               type: "string",
-              description: "Namnet på sponsoren. Brukast som alt-tekst på logoen.",
+              description: "Namnet blir lese opp for dei som ikkje ser logoen.",
               validation: (Rule) => Rule.required(),
             },
             { name: "url", title: "Nettadresse", type: "url" },
@@ -149,7 +81,7 @@ export default {
               name: "logo",
               title: "Logo",
               type: "image",
-              description: "Logoen til sponsoren. Alt-tekst vert henta frå 'Namn'-feltet over.",
+              description: "Vel logoen til sponsoren.",
               options: { hotspot: false },
             },
           ],
@@ -163,19 +95,20 @@ export default {
       name: "facebookUrl",
       title: "Facebook-lenke",
       type: "url",
-      group: "social",
-      description: "T.d. https://www.facebook.com/fiksdalrekdalbk – visast som ikon i navigasjonen.",
+      group: "hero",
+      description: "Blir vist i menyen og nedst på sida.",
     },
     {
       name: "metaDescription",
-      title: "Metabeskriving",
+      title: "Tekst ved deling",
       type: "text",
       rows: 2,
       group: "seo",
       description:
-        "Kort beskriving for Google og sosiale medium (120–160 teikn). Fell tilbake på ingressen om tom.",
+        "Kort tekst for Google og sosiale medium. Lat stå tomt for å bruke standardteksten om klubben.",
+      placeholder: clubDescription,
       validation: (Rule) =>
-        Rule.max(160).warning("Over 160 teikn – Google kutter teksten i søkeresultatet"),
+        Rule.max(160).warning("Bruk helst høgst 160 teikn. Google kan korte ned teksten."),
     },
     {
       name: "ogImage",
@@ -183,19 +116,18 @@ export default {
       type: "image",
       group: "seo",
       description:
-        "Biletet som visast når framsida delast på Facebook, Messenger osv. Fell tilbake på toppbiletet.",
-      options: { hotspot: true },
+        "Biletet som blir vist når nokon deler framsida. Lat stå tomt for å bruke standardbiletet av bana.",
+      options: sharingOptions,
     },
   ],
   preview: {
     select: {
-      title: "heroTitle",
-      media: "heroImage",
+      title: "invitation",
+      media: "ogImage",
     },
     prepare({ title, media }) {
       return {
         title: title || "Framside",
-        subtitle: "Singleton",
         media,
       };
     },

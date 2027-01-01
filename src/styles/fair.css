@@ -1,0 +1,57 @@
+.fair-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space) 4%;
+}
+.fair-sections .prose__body {
+  flex: 1 1 max(28%, 275px);
+  min-width: 0;
+  margin: 0;
+  max-width: 100%;
+}
+.fair-sections .prose__body > :not(.role-heading) {
+  max-width: 62ch;
+}
+.role-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  padding-bottom: 1em;
+  border-bottom: 1px solid var(--line);
+}
+.role-heading:has(.emblem) {
+  min-height: 5.3em;
+}
+.role-heading .emblem {
+  display: block;
+  width: 3.4em;
+  flex: none;
+  filter: drop-shadow(2px 3px 0 #102e4515);
+}
+.role-heading .shirt-icon {
+  width: 3.1em;
+  transform: rotate(-6deg);
+}
+.role-heading .whistle-icon {
+  transform: rotate(-5deg);
+}
+.fair-sections .role-heading h2 {
+  font-size: clamp(22px, 1.93vw, 35px);
+}
+.fair-sections .prose__body > * + * {
+  margin-top: 0.9em;
+}
+.fair-sections .prose__body li + li {
+  margin-top: 0.55em;
+}
+@media (max-width: 760px) {
+  .fair-sections {
+    display: grid;
+  }
+  .role-heading:has(.emblem) {
+    min-height: auto;
+  }
+  .role-heading .emblem {
+    width: 2.9em;
+  }
+}
