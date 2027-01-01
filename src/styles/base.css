@@ -467,8 +467,10 @@ h3,
   flex-wrap: wrap;
 }
 .partners img {
+  width: auto;
+  height: clamp(57px, 5vw, 82px);
   max-width: clamp(128px, 14vw, 202px);
-  max-height: clamp(57px, 5vw, 82px);
+  object-fit: contain;
   display: block;
   mix-blend-mode: multiply;
 }

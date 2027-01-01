@@ -1,10 +1,20 @@
 ---
+import { getSanityImageProps } from "@sanity/astro/image";
 import { cleanStega, urlFor } from "../lib/sanity.js";
 import { safeHref } from "../lib/content.js";
 import type { SanityImageObject } from "@sanity/image-url";
 
 type Sponsor = { name: string; url?: string | null; logoRef?: SanityImageObject | null };
 const sponsors: Sponsor[] = cleanStega(Astro.props.sponsors) ?? [];
+
+function logoProps(logo: SanityImageObject) {
+  const image = urlFor(logo).fit("max").auto("format");
+  const widths = [256, 320, 416];
+  return {
+    ...getSanityImageProps(image.width(256).url()),
+    srcset: widths.map((w) => image.width(w).url() + " " + w + "w").join(", "),
+  };
+}
 ---
 
 {sponsors.length > 0 && (
@@ -15,7 +25,8 @@ const sponsors: Sponsor[] = cleanStega(Astro.props.sponsors) ?? [];
         const href = safeHref(s.url);
         const logo = s.logoRef?.asset ? (
           <img
-            src={urlFor(s.logoRef).width(430).fit("max").auto("format").url()}
+            {...logoProps(s.logoRef)}
+            sizes="auto, clamp(128px, 14vw, 202px)"
             alt={s.name}
             loading="lazy"
           />
