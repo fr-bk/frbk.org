@@ -160,6 +160,10 @@
   line-height: 1.52;
   font-size: clamp(16px, 1.22vw, 20px);
 }
+.infoItem .training p {
+  margin: 2px 0 0;
+  font-weight: 620;
+}
 .infoItem:not([hidden]) {
   animation: lift 0.24s ease;
 }
@@ -269,7 +273,17 @@
     margin: 10px 0;
     font-size: 16px;
   }
-  .kicker {
+  /* Utan faner er alle laga synlege og treng kvar si overskrift. */
+  .infoItem[role="tabpanel"] .teamName {
+    display: none;
+  }
+  .infoItem[role="tabpanel"] .teamCopy p:first-child {
+    margin-top: 0;
+  }
+  .infoItem .training {
+    margin-bottom: 14px;
+  }
+  .infoItem .kicker {
     margin-bottom: 5px;
   }
   .infoItem .txtlink {

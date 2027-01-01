@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { schedule } from "../src/lib/matches.js";
 import { matrix } from "../src/lib/scoreboard.js";
-import { teamList } from "../src/lib/teams.js";
+import { coachText, teamList, trainingLines } from "../src/lib/teams.js";
 import { newsDate, safeHref, takeLead, splitSections } from "../src/lib/content.js";
 
 const game = {
@@ -118,6 +118,27 @@ test("laga får nummer og namn frå Sanity utan eiga liste for draktene", () => 
   assert.equal(teams.at(-1).label, "Veteran");
   assert.equal(teams.at(-1).heading, "Veteran");
   assert.equal(input[0].teamName, "Senior 7-ar");
+});
+
+test("lag med fleire trenarar får fleirtal", () => {
+  assert.equal(coachText("Kari"), "Trenar: Kari");
+  assert.equal(coachText("Kari og Pål"), "Trenarar: Kari og Pål");
+  assert.equal(coachText("Kari, Pål"), "Trenarar: Kari, Pål");
+});
+
+test("treningstida får eiga linje når staden står etter klokkeslettet", () => {
+  assert.deepEqual(trainingLines("Fredagar kl. 18 på kunstgrasbana i Fiksdal"), {
+    time: "Fredagar kl. 18",
+    place: "Kunstgrasbana i Fiksdal",
+  });
+  assert.deepEqual(trainingLines("Tysdag kl. 17.30 på Fiksdal stadion"), {
+    time: "Tysdag kl. 17.30",
+    place: "Fiksdal stadion",
+  });
+  for (const time of ["Måndagar kl. 18", "Vi trenar på ulike stader"]) {
+    assert.deepEqual(trainingLines(time), { time, place: "" });
+  }
+  for (const empty of [undefined, null, "  "]) assert.equal(trainingLines(empty), null);
 });
 
 test("knappar tillèt vanlege nettadresser, telefon, e-post og lokale lenker", () => {

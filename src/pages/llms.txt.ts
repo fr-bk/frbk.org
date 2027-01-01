@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { sanityClient } from "sanity:client";
 import { clubDescription, clubLines } from "../lib/content.js";
 import { clubEmailQuery, teamsQuery } from "../lib/queries.js";
+import { coachText } from "../lib/teams.js";
 
 const published = (query: string) =>
   sanityClient.fetch(query, {}, { perspective: "published", stega: false });
@@ -49,7 +50,7 @@ export const GET: APIRoute = async () => {
             const parts = [`- **${t.teamName}**` + (t.season ? ` (${t.season})` : "")];
             if (t.training) parts.push("  " + t.training);
             if (t.description) parts.push(`  ${t.description}`);
-            if (t.coach) parts.push(`  Trenar: ${t.coach}`);
+            if (t.coach) parts.push("  " + coachText(t.coach));
             return parts.join("\n");
           })
           .join("\n")

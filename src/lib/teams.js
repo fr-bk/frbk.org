@@ -38,6 +38,20 @@ export function phoneHref(phone) {
   return "tel:" + phone.replace(/[^\d+]/g, "");
 }
 
+export function coachText(names) {
+  return (/ og |,/.test(names) ? "Trenarar: " : "Trenar: ") + names;
+}
+
+// Del standardformuleringa frå Studio på to linjer. Anna fritekst står som han er.
+export function trainingLines(value) {
+  const text = value?.trim();
+  if (!text) return null;
+  const match = text.match(/^(.+\bkl\.?\s*\d{1,2}(?:[.:]\d{2})?) på (\S.*)$/i);
+  if (!match) return { time: text, place: "" };
+  const [, time, place] = match;
+  return { time, place: place[0].toUpperCase() + place.slice(1) };
+}
+
 export function teamSummary(team) {
   return [team.teamName, team.season && "(" + team.season + ")", team.training, team.description]
     .filter(Boolean)

@@ -1,4 +1,4 @@
-import { phoneHref } from "../lib/teams.js";
+import { coachText, phoneHref } from "../lib/teams.js";
 import {
   calendarHint,
   fixturesUrl,
@@ -190,7 +190,7 @@ export function renderAnswer(view, data, show) {
         t.heading,
         t.training && body(element("strong", "", t.training)),
         body(t.description),
-        t.coach && detail("Trenar" + (/ og |,/.test(t.coach) ? "ar" : "") + ": " + t.coach),
+        t.coach && detail(coachText(t.coach)),
         !t.training &&
           !/\b(klokka|kl\.? |\d{1,2}[:.]\d\d)/i.test(t.description) &&
           detail("Vi har ikkje lagt ut treningstida enno."),

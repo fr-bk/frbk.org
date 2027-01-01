@@ -1,7 +1,7 @@
 ---
 import Photo from "./Photo.astro";
 import Shirt from "./Shirt.astro";
-import { phoneHref, type teamList } from "../lib/teams.js";
+import { coachText, phoneHref, type teamList } from "../lib/teams.js";
 import { cleanStega } from "../lib/sanity.js";
 
 interface Props {
@@ -26,7 +26,7 @@ const { teams } = Astro.props;
           </p>
         )}
         {team.description && <p>{team.description}</p>}
-        {team.coach && <p>Trenar: {team.coach}</p>}
+        {team.coach && <p>{coachText(team.coach)}</p>}
         <div class="team-contact">
           {team.contactPhone && <a href={phoneHref(team.contactPhone)}>{team.contactPhone}</a>}
           {team.contactEmail && (

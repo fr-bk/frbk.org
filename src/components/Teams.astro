@@ -2,7 +2,7 @@
 import Arrow from "./Arrow.astro";
 import Shirt from "./Shirt.astro";
 import { cleanStega } from "../lib/sanity.js";
-import { phoneHref, teamList } from "../lib/teams.js";
+import { coachText, phoneHref, teamList, trainingLines } from "../lib/teams.js";
 import "../styles/teams.css";
 import type { Team } from "../lib/types";
 
@@ -12,7 +12,7 @@ interface Props {
 
 const teams = teamList(
   Astro.props.teams.map((team) => ({ ...team, teamName: cleanStega(team.teamName) })),
-);
+).map((team) => ({ ...team, training: trainingLines(team.training) }));
 ---
 
 <section class="shell locker band" id="lag" aria-labelledby="laghead">
@@ -24,7 +24,12 @@ const teams = teamList(
   </div>
   <div class="rack" style={{ "--count": Math.min(teams.length, 6) }}>
     {teams.map((team) => (
-      <a class="kitbtn" href={"#lag-" + team._key} id={"shirt-" + team._key}>
+      <a
+        class="kitbtn"
+        href={"#lag-" + team._key}
+        id={"shirt-" + team._key}
+        aria-label={team.heading}
+      >
         <span class="jersey">
           <Shirt number={team.number} hanging />
         </span>
@@ -38,13 +43,18 @@ const teams = teamList(
   <div class="info">
     {teams.map((team) => (
       <div class="infoItem" id={"lag-" + team._key} tabindex="0">
-        <div class="teamTitle">
-          {team.training && <div class="kicker">{team.heading}</div>}
-          <h3>{team.training || team.heading}</h3>
-        </div>
+        {team.training ? (
+          <div class="training">
+            <div class="kicker teamName">{team.heading}</div>
+            <h3>{team.training.time}</h3>
+            {team.training.place && <p>{team.training.place}</p>}
+          </div>
+        ) : (
+          <h3 class="teamName">{team.heading}</h3>
+        )}
         <div class="teamCopy">
           {team.description && <p>{team.description}</p>}
-          {team.coach && <p class="coach">Trenar: {team.coach}</p>}
+          {team.coach && <p class="coach">{coachText(team.coach)}</p>}
         </div>
         {team.contactPhone ? (
           <a class="txtlink" href={phoneHref(team.contactPhone)}>
