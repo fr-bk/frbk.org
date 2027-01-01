@@ -9,7 +9,7 @@
 
 ## Køyr lokalt
 
-Bruk Node.js 24. Publisering frå lokalt Studio endrar òg frbk.org.
+Bruk Node.js 24 (minst 24.24.0). Publisering frå lokalt Studio endrar òg frbk.org.
 
 ```sh
 cp -n .env.example .env

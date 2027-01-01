@@ -9,7 +9,7 @@
     "preview": "astro preview"
   },
   "dependencies": {
-    "@astrojs/react": "^7.1.11",
+    "@astrojs/react": "^7.1.13",
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/vercel": "^12.0.3",
     "@sanity/astro": "^4.1.3",
@@ -19,7 +19,7 @@
     "@sanity/locale-nn-no": "^1.1.46",
     "@sanity/ui": "^4.4.18",
     "@sanity/vision": "^7.1.0",
-    "astro": "^7.5.5",
+    "astro": "^7.5.8",
     "astro-portabletext": "^1.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -28,9 +28,30 @@
     "suncalc": "^2.1.4"
   },
   "engines": {
-    "node": "24.x"
+    "node": "^24.24.0"
   },
   "devDependencies": {
+    "@mapbox/node-pre-gyp": "https://codeload.github.com/mapbox/node-pre-gyp/tar.gz/3134dbcf11ad8e0b1cee751694ee45d275544237",
     "groq-js": "^2.0.4"
+  },
+  "overrides": {
+    "@oclif/core": {
+      "minimatch@10": "^11.0.33"
+    },
+    "@vercel/nft": {
+      "@mapbox/node-pre-gyp@2": "$@mapbox/node-pre-gyp",
+      "glob@14": "^15.0.21"
+    },
+    "js-yaml@3.13.1": "^3.15.3",
+    "path-to-regexp@6.1.0": "^6.3.0",
+    "smol-toml@1.5.2": "^1.9.1",
+    "svgo": {
+      "css-select@6": "^7.0.0",
+      "css-what@7": "^8.1.0"
+    },
+    "ws@8.23.1": "^8.23.4"
+  },
+  "allowScripts": {
+    "fsevents": false
   }
 }
